@@ -5,7 +5,7 @@ import type { Profile } from '@/types/content';
 export const profile: Profile = {
   firstName: 'Vishvajit',
   lastName: 'Jadhav',
-  role: 'AI Software Engineer',
+  role: 'AI Engineer',
   stack: 'Java · Spring Boot · LLM & RAG Systems',
   location: 'Pune, India',
   currentCompany: 'Speed IT Innovations',

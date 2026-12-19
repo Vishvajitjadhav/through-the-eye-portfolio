@@ -1,6 +1,6 @@
 # Through The Eye
 
-**The portfolio of Vishvajit Jadhav, AI Software Engineer.**
+**The portfolio of Vishvajit Jadhav, AI Engineer.**
 *Built to think. Engineered to scale. Shipped to last.*
 
 A cinematic, scroll-driven portfolio. You start at a portrait, dive into the eye, and fly through space past Earth, a field of skill logos, an asteroid belt, a ringed planet and floating project windows, until the story closes back into the eye.

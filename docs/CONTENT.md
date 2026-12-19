@@ -5,7 +5,7 @@ Merged from the resume (PDF) and the live portfolio. In code this becomes typed 
 ## Identity
 
 - **Name:** Vishvajit Ajit Jadhav
-- **Role (hero):** AI Software Engineer
+- **Role (hero):** AI Engineer
 - **Sub-line:** Java · Spring Boot · LLM & RAG Systems
 - **Location:** Pune, India
 - **Links:** linkedin.com/in/vishvajit09 · github.com/Vishvajitjadhav · x.com/Vishvajit1009
