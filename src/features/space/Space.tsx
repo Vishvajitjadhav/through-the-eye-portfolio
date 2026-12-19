@@ -5,8 +5,8 @@ import { Starfield } from './Starfield';
 
 const SpaceCanvas = lazy(() => import('./SpaceCanvas'));
 
-/** Space starts rendering just before the pupil opens. */
-const ACTIVE_FROM = 0.07;
+/** Space starts rendering just before the pupil opens, so it never competes with the eye zoom. */
+const ACTIVE_FROM = 0.115;
 
 function supportsWebGL(): boolean {
   try {

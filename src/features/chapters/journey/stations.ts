@@ -25,3 +25,10 @@ export function stationU(index: number): number {
   const shareOfReading = (shareOfScene * (end - start)) / (end - TRANSITION - start);
   return readingU(chapterIndexOf('journey'), shareOfReading);
 }
+
+/** Scroll progress at the middle of a role's slice, for jumping straight to it. */
+export function stationProgress(index: number): number {
+  const [from, to] = JOURNEY_SHOWN;
+  const [start, end] = SCENES.journey;
+  return start + (from + ((index + 0.5) / STATION_COUNT) * (to - from)) * (end - start);
+}

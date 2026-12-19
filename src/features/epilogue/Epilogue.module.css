@@ -156,7 +156,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 13%;
+  top: 9%;
   text-align: center;
   white-space: nowrap;
   font-family: var(--font-display);
@@ -172,10 +172,16 @@
   position: absolute;
   bottom: 0;
   left: 50%;
-  height: 95%;
+  height: 103%;
   max-width: none;
   translate: -50% 0;
-  filter: drop-shadow(0 0 1px rgb(255 120 126 / 0.5)) drop-shadow(0 0 22px rgb(200 50 60 / 0.22));
+}
+
+.endFloor {
+  position: absolute;
+  inset: auto 0 0;
+  height: 34%;
+  background: linear-gradient(to top, rgb(13 10 11 / 0.92), rgb(13 10 11 / 0.55) 45%, transparent);
 }
 
 .endCopy {

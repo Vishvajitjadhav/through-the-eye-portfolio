@@ -1,22 +1,21 @@
 /*
- * Drawn on top of the real eye in the photo, following its position and size every frame
- * (--x, --y, --iris, --pupil are set from script). It adds iris fibres and the fine veins
- * of the eye white, then the pupil opens onto space.
+ * Drawn on top of the real eye in the photo and pinned to it every frame. It adds iris
+ * fibres and the fine veins of the eye white; then the pupil grows to open onto space.
  */
 .eye {
-  --x: 50vw;
-  --y: 50vh;
-  --iris: 100px;
-  --pupil: 42px;
+  /* Painted once at a fixed size (see NOMINAL_IRIS), then moved and scaled by script. */
+  --iris: 480px;
+  --pupil: 192px;
   position: fixed;
-  left: var(--x);
-  top: var(--y);
+  left: 0;
+  top: 0;
   z-index: calc(var(--z-scene) + 1);
-  width: 300vmax;
-  height: 300vmax;
-  margin: -150vmax 0 0 -150vmax;
+  width: calc(var(--iris) * 4.8);
+  height: calc(var(--iris) * 4.8);
+  transform-origin: 50% 50%;
   visibility: hidden;
   pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .iris,
@@ -75,7 +74,6 @@
   background:
     repeating-conic-gradient(from 4deg, rgb(150 38 38 / 0.32) 0 0.22deg, transparent 0.22deg 9deg),
     repeating-conic-gradient(from 1deg, rgb(120 30 30 / 0.22) 0 0.15deg, transparent 0.15deg 13deg);
-  filter: blur(0.6px);
   mask: radial-gradient(
     circle,
     transparent calc(var(--iris) * 1.02),

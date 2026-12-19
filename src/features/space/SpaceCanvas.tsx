@@ -8,7 +8,7 @@ import { JourneyStations } from '@/features/chapters/journey/JourneyStations';
 import { SkillClusters } from '@/features/chapters/toolkit/SkillClusters';
 import { trackPointer } from '@/features/cursor/pointer';
 import type { StoryStore } from '@/features/story/storyStore';
-import { SUN } from '@/features/chapters/creations/planetMaterial';
+import { SUN } from './planetMaterial';
 import { Asteroids } from './Asteroids';
 import { Beacons } from './Beacons';
 import { BASE_FOV, CameraRig } from './CameraRig';
@@ -18,6 +18,7 @@ import { Effects } from './Effects';
 import { FLIGHT_PATH } from './flightPlan';
 import { Galaxy } from './Galaxy';
 import { Nebula } from './Nebula';
+import { Precompile } from './Precompile';
 import { RingedWorld } from './RingedWorld';
 import styles from './Space.module.css';
 import { createSpaceFrame, type SpaceFrame } from './spaceFrame';
@@ -25,7 +26,7 @@ import { Stars } from './Stars';
 import { WarpStreaks } from './WarpStreaks';
 
 const DETAIL = {
-  full: { stars: 8000, streaks: 900, dust: 350, clouds: 6, rocks: 320, maxDpr: 1.5 },
+  full: { stars: 8000, streaks: 900, dust: 350, clouds: 6, rocks: 320, maxDpr: 1.25 },
   light: { stars: 3500, streaks: 500, dust: 180, clouds: 4, rocks: 140, maxDpr: 1 },
 };
 
@@ -36,10 +37,12 @@ interface SpaceCanvasProps {
 }
 
 export default function SpaceCanvas({ store, active }: SpaceCanvasProps) {
-  const [quality, setQuality] = useState<keyof typeof DETAIL>(() =>
-    window.matchMedia('(max-width: 760px)').matches ? 'light' : 'full',
+  // Detail is decided once. Changing it later would rebuild materials and recompile shaders
+  // mid-scroll (a visible freeze), so a slow device only gets a lower pixel ratio instead.
+  const [detail] = useState(
+    () => DETAIL[window.matchMedia('(max-width: 760px)').matches ? 'light' : 'full'],
   );
-  const detail = DETAIL[quality];
+  const [dpr, setDpr] = useState(detail.maxDpr);
   const frameRef = useRef<SpaceFrame>(createSpaceFrame());
   const curve = useMemo(
     () => new CatmullRomCurve3(FLIGHT_PATH.map((point) => new Vector3(...point))),
@@ -51,13 +54,12 @@ export default function SpaceCanvas({ store, active }: SpaceCanvasProps) {
   return (
     <Canvas
       className={styles.canvas}
-      dpr={[1, detail.maxDpr]}
+      dpr={dpr}
       frameloop={active ? 'always' : 'demand'}
       camera={{ fov: BASE_FOV, near: 0.1, far: 1600, position: [0, 0, 0] }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
     >
-      <color attach="background" args={['#04060c']} />
-      <PerformanceMonitor onDecline={() => setQuality('light')} />
+      <PerformanceMonitor onDecline={() => setDpr(1)} />
       <ambientLight intensity={0.12} color="#8fb6ff" />
       <directionalLight
         position={SUN.clone().multiplyScalar(100)}
@@ -79,6 +81,7 @@ export default function SpaceCanvas({ store, active }: SpaceCanvasProps) {
       <ImpactBloom curve={curve} store={store} />
       <Dust count={detail.dust} frameRef={frameRef} />
       <Effects frameRef={frameRef} />
+      <Precompile />
     </Canvas>
   );
 }

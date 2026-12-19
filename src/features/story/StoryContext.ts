@@ -1,10 +1,20 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { StoryStore } from './storyStore';
 
+export interface ScrollOptions {
+  immediate?: boolean;
+  /** Seconds the smooth scroll takes. */
+  duration?: number;
+  /** Ignore the visitor's own scrolling until it arrives. */
+  lock?: boolean;
+}
+
 export interface StoryControls {
   store: StoryStore;
-  scrollToProgress: (progress: number, options?: { immediate?: boolean }) => void;
+  scrollToProgress: (progress: number, options?: ScrollOptions) => void;
   setScrollLocked: (locked: boolean) => void;
+  /** True while a scroll started by `scrollToProgress` is still travelling. */
+  isAutoScrolling: () => boolean;
 }
 
 export const StoryContext = createContext<StoryControls | null>(null);

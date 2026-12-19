@@ -1,7 +1,7 @@
-import { useFrame } from '@react-three/fiber';
+import { useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import type { ShaderMaterial } from 'three';
-import { createCloudMaterial } from './cloudMaterial';
+import { bakeCloud, createCloudMaterial } from './cloudMaterial';
 import { createRandom } from './random';
 
 interface Cloud {
@@ -25,15 +25,16 @@ function createClouds(count: number): Cloud[] {
   }));
 }
 
-/** Layered noise clouds in oxblood and crimson, so light has something to glow through. */
+/** Layered blue nebula clouds, so light has something to glow through. */
 export function Nebula({ count }: { count: number }) {
   const clouds = useMemo(() => createClouds(count), [count]);
 
-  useEffect(() => () => clouds.forEach((cloud) => cloud.material.dispose()), [clouds]);
+  const gl = useThree((state) => state.gl);
 
-  useFrame(({ clock }) => {
-    clouds.forEach((cloud) => (cloud.material.uniforms.uTime!.value = clock.elapsedTime));
-  });
+  useEffect(() => {
+    clouds.forEach((cloud) => bakeCloud(gl, cloud.material));
+    return () => clouds.forEach((cloud) => cloud.material.dispose());
+  }, [clouds, gl]);
 
   return (
     <group>

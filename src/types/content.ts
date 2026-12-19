@@ -16,6 +16,13 @@ export interface PortraitCrop {
   eye: { x: number; y: number; irisRadius: number };
 }
 
+/** The portrait: the full photo, a cut-out of it, and where the eye is (for the zoom). */
+export interface Portrait extends PortraitCrop {
+  alt: string;
+  /** The same photo with the background removed. */
+  cutout: string;
+}
+
 export interface Profile {
   firstName: string;
   lastName: string;
@@ -30,7 +37,7 @@ export interface Profile {
   resumeUrl: string;
   /** Name the file is saved under when downloaded. */
   resumeFileName: string;
-  portrait: { alt: string; desktop: PortraitCrop; mobile: PortraitCrop };
+  portrait: Portrait;
 }
 
 export interface Chapter {

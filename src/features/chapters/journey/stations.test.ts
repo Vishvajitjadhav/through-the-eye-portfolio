@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { flightAt } from '@/features/space/flightPlan';
 import { SCENES } from '@/features/story/storyboard';
-import { JOURNEY_SHOWN, STATION_COUNT, stationAt, stationU } from './stations';
+import { experience } from '@/content/experience';
+import { JOURNEY_SHOWN, STATION_COUNT, stationAt, stationProgress, stationU } from './stations';
 
 const [start, end] = SCENES.journey;
 const samples = Array.from({ length: 600 }, (_, i) => start + ((end - start) * i) / 600);
@@ -32,5 +33,11 @@ describe('journey stations', () => {
       expect(stationU(k)).toBeGreaterThan(before);
       expect(stationU(k)).toBeLessThan(after);
     }
+  });
+});
+
+describe('stationProgress', () => {
+  it('lands inside the slice of the role it jumps to', () => {
+    experience.forEach((_, i) => expect(stationAt(stationProgress(i))).toBe(i));
   });
 });

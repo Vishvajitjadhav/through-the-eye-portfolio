@@ -2,7 +2,7 @@
   --edge: 8px;
   --radius: 28px;
   --card-h: calc(100svh - var(--edge) * 2);
-  --ph-h: calc(var(--card-h) * 0.95);
+  --ph-h: calc(var(--card-h) * 1.03);
   --ph-w: calc(var(--ph-h) * 0.8);
   --pad: calc(var(--edge) + 32px);
   --pink: #ff6b72;
@@ -120,7 +120,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--edge) + var(--card-h) * 0.13);
+  top: calc(var(--edge) + var(--card-h) * 0.09);
   z-index: 2;
   text-align: center;
   white-space: nowrap;
@@ -155,6 +155,7 @@
 
 .photoWrap {
   position: absolute;
+  will-change: transform;
   bottom: var(--edge);
   left: calc(50% - var(--ph-w) / 2);
   z-index: 3;
@@ -167,12 +168,24 @@
   inset: 0;
 }
 
-/* A thin red rim light along the outline gives the cut-out its depth */
+/* The soft dark edge and the shading on the body are baked into the image, so zooming stays cheap. */
 .photo {
   width: 100%;
   height: 100%;
   max-width: none;
-  filter: drop-shadow(0 0 1px rgb(255 120 126 / 0.5)) drop-shadow(0 0 22px rgb(200 50 60 / 0.22));
+}
+
+/* A soft dark floor: the body melts into the card instead of ending at an edge. */
+.floor {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: var(--edge);
+  z-index: 4;
+  height: 34%;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: linear-gradient(to top, rgb(13 10 11 / 0.92), rgb(13 10 11 / 0.55) 45%, transparent);
+  pointer-events: none;
 }
 
 .copy {
@@ -259,8 +272,7 @@
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 22px;
-  background: rgb(255 255 255 / 0.07);
-  backdrop-filter: blur(14px);
+  background: rgb(38 24 27 / 0.82);
   color: inherit;
   text-decoration: none;
 }

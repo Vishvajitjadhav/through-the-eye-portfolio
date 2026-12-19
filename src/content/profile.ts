@@ -1,4 +1,4 @@
-import portraitDesktop from '@/assets/portrait-desktop.webp';
+import portraitCutout from '@/assets/portrait-cutout.webp';
 import portraitHd from '@/assets/portrait-hd.webp';
 import type { Profile } from '@/types/content';
 
@@ -25,19 +25,11 @@ export const profile: Profile = {
   resumeFileName: 'Vishvajit_Jadhav_Resume.pdf',
   portrait: {
     alt: 'Portrait of Vishvajit Jadhav',
-    desktop: {
-      src: portraitDesktop,
-      width: 1344,
-      height: 756,
-      focusX: 0.35,
-      eye: { x: 372 / 1344, y: 305 / 756, irisRadius: 11 / 1344 },
-    },
-    mobile: {
-      src: portraitHd,
-      width: 1122,
-      height: 1402,
-      focusX: 0.5,
-      eye: { x: 662 / 1122, y: 524 / 1402, irisRadius: 18 / 1122 },
-    },
+    src: portraitHd,
+    cutout: portraitCutout,
+    width: 1122,
+    height: 1402,
+    focusX: 0.5,
+    eye: { x: 662 / 1122, y: 524 / 1402, irisRadius: 18 / 1122 },
   },
 };

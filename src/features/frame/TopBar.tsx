@@ -17,7 +17,7 @@ export function TopBar() {
           scrollToProgress(0);
         }}
       >
-        <img className={styles.avatar} src={profile.portrait.mobile.src} alt="" />
+        <img className={styles.avatar} src={profile.portrait.src} alt="" />
         <span className={styles.monogramName}>
           {profile.firstName} {profile.lastName}
         </span>

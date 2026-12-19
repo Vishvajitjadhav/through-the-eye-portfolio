@@ -12,10 +12,7 @@ import {
   type Group,
   type Mesh,
 } from 'three';
-import {
-  createPlanetHalo,
-  createPlanetSurface,
-} from '@/features/chapters/creations/planetMaterial';
+import { createPlanetHalo, createPlanetSurface } from './planetMaterial';
 import { isNearScene, SCENES } from '@/features/story/storyboard';
 import type { StoryStore } from '@/features/story/storyStore';
 import { chapterAnchor } from './flightPlan';

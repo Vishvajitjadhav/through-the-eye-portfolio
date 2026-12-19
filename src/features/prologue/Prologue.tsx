@@ -1,5 +1,4 @@
 import { useRef } from 'react';
-import portraitCutout from '@/assets/portrait-cutout.webp';
 import { profile } from '@/content/profile';
 import { useStory } from '@/features/story/StoryContext';
 import { SCENES } from '@/features/story/storyboard';
@@ -24,7 +23,7 @@ export function Prologue() {
   const tiltRef = useRef<HTMLDivElement>(null);
   const farRef = useRef<HTMLDivElement>(null);
   const nearRef = useRef<HTMLDivElement>(null);
-  const { alt, mobile } = profile.portrait;
+  const { alt, src, cutout, width, height } = profile.portrait;
   const go = (scene: readonly [number, number]) =>
     scrollToProgress(scene[0], { immediate: reducedMotion });
 
@@ -120,7 +119,7 @@ export function Prologue() {
 
       <header className={styles.brand} data-anim="hero-copy">
         <span className={styles.logo} data-anim="hero-label">
-          <img src={mobile.src} alt="" />
+          <img src={src} alt="" />
           {profile.firstName}
         </span>
         <nav className={styles.nav} aria-label="Sections" data-anim="hero-label">
@@ -145,14 +144,16 @@ export function Prologue() {
         <div ref={tiltRef} className={styles.photoTilt} data-anim="portrait-reveal">
           <img
             className={styles.photo}
-            src={portraitCutout}
-            width={mobile.width}
-            height={mobile.height}
+            src={cutout}
+            width={width}
+            height={height}
             alt={alt}
             fetchPriority="high"
           />
         </div>
       </div>
+
+      <div className={styles.floor} data-anim="hero-ambient" aria-hidden="true" />
 
       <div className={styles.copy} data-anim="hero-copy">
         <p className={styles.label} data-anim="hero-detail">

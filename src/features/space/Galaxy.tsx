@@ -1,6 +1,18 @@
-import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
-import { BackSide, ShaderMaterial, Vector3, type Mesh } from 'three';
+import { useThree } from '@react-three/fiber';
+import { useEffect, useMemo } from 'react';
+import {
+  BackSide,
+  CubeCamera,
+  Mesh,
+  Scene,
+  ShaderMaterial,
+  SphereGeometry,
+  Vector3,
+  WebGLCubeRenderTarget,
+} from 'three';
+
+/** Resolution of each face of the baked sky. */
+const SKY_FACE = 1024;
 
 const vertexShader = /* glsl */ `
   varying vec3 vDirection;
@@ -60,26 +72,29 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
-/** The Milky Way: a galactic band with dust lanes and a warm core, on a sky dome that travels with the camera. */
+/**
+ * The Milky Way: a galactic band with dust lanes and a warm core. The sky never changes, so it
+ * is painted once into a cube texture and used as the scene background; computing the noise
+ * for every pixel on every frame was far too heavy for integrated GPUs.
+ */
 export function Galaxy() {
-  const dome = useRef<Mesh>(null);
-  const material = useMemo(
-    () =>
-      new ShaderMaterial({
-        vertexShader,
-        fragmentShader,
-        uniforms: { uBandNormal: { value: new Vector3(0.35, 0.85, 0.4).normalize() } },
-        side: BackSide,
-        depthWrite: false,
-      }),
-    [],
-  );
+  const gl = useThree((state) => state.gl);
+  const target = useMemo(() => new WebGLCubeRenderTarget(SKY_FACE), []);
 
-  useFrame(({ camera }) => dome.current?.position.copy(camera.position));
+  useEffect(() => {
+    const material = new ShaderMaterial({
+      vertexShader,
+      fragmentShader,
+      uniforms: { uBandNormal: { value: new Vector3(0.35, 0.85, 0.4).normalize() } },
+      side: BackSide,
+      depthWrite: false,
+    });
+    const geometry = new SphereGeometry(10, 128, 64);
+    new CubeCamera(1, 100, target).update(gl, new Scene().add(new Mesh(geometry, material)));
+    geometry.dispose();
+    material.dispose();
+    return () => target.dispose();
+  }, [gl, target]);
 
-  return (
-    <mesh ref={dome} material={material} renderOrder={-1} frustumCulled={false}>
-      <sphereGeometry args={[1200, 64, 32]} />
-    </mesh>
-  );
+  return <primitive object={target.texture} attach="background" />;
 }

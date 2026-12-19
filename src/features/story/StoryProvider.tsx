@@ -14,6 +14,7 @@ export function StoryProvider({ children }: { children: ReactNode }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const lockedRef = useRef(false);
+  const autoScrollingRef = useRef(false);
 
   useEffect(() => {
     history.scrollRestoration = 'manual';
@@ -43,11 +44,22 @@ export function StoryProvider({ children }: { children: ReactNode }) {
   const controls = useMemo<StoryControls>(
     () => ({
       store,
-      scrollToProgress: (progress, { immediate = false } = {}) => {
+      scrollToProgress: (progress, { immediate = false, duration = 3, lock = false } = {}) => {
         const top = progress * ScrollTrigger.maxScroll(window);
-        if (lenisRef.current) lenisRef.current.scrollTo(top, { immediate, duration: 3 });
-        else window.scrollTo({ top });
+        if (!lenisRef.current || immediate) {
+          lenisRef.current?.scrollTo(top, { immediate: true, force: true });
+          if (!lenisRef.current) window.scrollTo({ top });
+          return;
+        }
+        autoScrollingRef.current = true;
+        lenisRef.current.scrollTo(top, {
+          duration,
+          lock,
+          force: true,
+          onComplete: () => (autoScrollingRef.current = false),
+        });
       },
+      isAutoScrolling: () => autoScrollingRef.current,
       setScrollLocked: (locked) => {
         lockedRef.current = locked;
         if (locked) lenisRef.current?.stop();

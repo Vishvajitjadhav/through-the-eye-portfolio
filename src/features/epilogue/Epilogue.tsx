@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import portraitCutout from '@/assets/portrait-cutout.webp';
 import { ChapterHeading } from '@/components/ChapterHeading';
 import { profile } from '@/content/profile';
 import chapter from '@/features/chapters/Chapter.module.css';
@@ -134,7 +133,8 @@ export function Epilogue() {
           <p className={styles.endName} aria-hidden="true">
             {profile.firstName}
           </p>
-          <img className={styles.endPortrait} src={portraitCutout} alt="" />
+          <img className={styles.endPortrait} src={profile.portrait.cutout} alt="" />
+          <div className={styles.endFloor} aria-hidden="true" />
           <div className={styles.endCopy}>
             <p className={styles.thanks}>
               Thanks for <em>watching</em>.

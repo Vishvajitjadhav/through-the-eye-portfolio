@@ -1,8 +1,8 @@
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo } from 'react';
 import { Color, MathUtils, type CatmullRomCurve3 } from 'three';
 import { readingU } from '@/features/space/flightPlan';
-import { createCloudMaterial } from '@/features/space/cloudMaterial';
+import { bakeCloud, createCloudMaterial } from '@/features/space/cloudMaterial';
 import { placeOnPath } from '@/features/space/pathFrame';
 import { createRandom } from '@/features/space/random';
 import { chapterIndexOf, sceneProgress, SCENES } from '@/features/story/storyboard';
@@ -11,7 +11,7 @@ import type { StoryStore } from '@/features/story/storyStore';
 const BLAZE = new Color('#4f8cff').multiplyScalar(1.1);
 const CLOUDS = 6;
 
-/** A red nebula that blooms around the camera as the Impact chapter opens. */
+/** A blue nebula that blooms around the camera as the Impact chapter opens. */
 export function ImpactBloom({ curve, store }: { curve: CatmullRomCurve3; store: StoryStore }) {
   const clouds = useMemo(() => {
     const random = createRandom(11);
@@ -30,14 +30,18 @@ export function ImpactBloom({ curve, store }: { curve: CatmullRomCurve3; store: 
     }));
   }, [curve]);
 
-  useEffect(() => () => clouds.forEach(({ material }) => material.dispose()), [clouds]);
+  const gl = useThree((state) => state.gl);
 
-  useFrame(({ clock }) => {
+  useEffect(() => {
+    clouds.forEach(({ material }) => bakeCloud(gl, material));
+    return () => clouds.forEach(({ material }) => material.dispose());
+  }, [clouds, gl]);
+
+  useFrame(() => {
     const reading = sceneProgress(SCENES.impact, store.getProgress());
     const bloom = MathUtils.smoothstep(reading, 0.05, 0.45);
     clouds.forEach(({ material }) => {
       material.uniforms.uOpacity!.value = bloom * 0.45;
-      material.uniforms.uTime!.value = clock.elapsedTime;
     });
   });
 
