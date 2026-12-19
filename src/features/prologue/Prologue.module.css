@@ -1,0 +1,389 @@
+.prologue {
+  --edge: 8px;
+  --radius: 28px;
+  --card-h: calc(100svh - var(--edge) * 2);
+  --ph-h: calc(var(--card-h) * 0.95);
+  --ph-w: calc(var(--ph-h) * 0.8);
+  --pad: calc(var(--edge) + 32px);
+  --pink: #ff6b72;
+
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-scene);
+  color: var(--color-cream);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-cream);
+}
+
+/* The dark wine card, framed by a clean cream border */
+.card {
+  position: absolute;
+  inset: var(--edge);
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 50% 38%, #4a1a1f 0%, #1c1013 42%, #0d0a0b 80%);
+}
+
+.ambient,
+.depth {
+  position: absolute;
+  inset: 0;
+}
+
+.spot {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(980px, 70vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(200 50 60 / 0.55) 0%, transparent 62%);
+  animation: breathe 7s ease-in-out infinite;
+}
+
+.ring {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: min(700px, 52vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1px dashed rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+  animation: spin 80s linear infinite;
+}
+
+.brand {
+  position: absolute;
+  top: calc(var(--edge) + 20px);
+  left: var(--pad);
+  right: var(--pad);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.logo img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 36%;
+  box-shadow: 0 0 0 2px currentColor;
+}
+
+.nav {
+  display: flex;
+  gap: var(--space-7);
+}
+
+.nav button {
+  padding: var(--space-2) 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.85;
+  transition:
+    opacity var(--dur-base),
+    color var(--dur-base);
+}
+
+.nav button:hover,
+.nav button:focus-visible {
+  opacity: 1;
+  color: var(--pink);
+}
+
+/* One-line name, tucked behind his head */
+.name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--edge) + var(--card-h) * 0.13);
+  z-index: 2;
+  text-align: center;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: min(17.5vw, 30vh);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: var(--color-red);
+  pointer-events: none;
+}
+
+.line {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.04em;
+}
+
+.line > span {
+  display: inline-block;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.photoWrap {
+  position: absolute;
+  bottom: var(--edge);
+  left: calc(50% - var(--ph-w) / 2);
+  z-index: 3;
+  width: var(--ph-w);
+  height: var(--ph-h);
+}
+
+.photoTilt {
+  position: absolute;
+  inset: 0;
+}
+
+/* A thin red rim light along the outline gives the cut-out its depth */
+.photo {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  filter: drop-shadow(0 0 1px rgb(255 120 126 / 0.5)) drop-shadow(0 0 22px rgb(200 50 60 / 0.22));
+}
+
+.copy {
+  position: absolute;
+  left: var(--pad);
+  bottom: var(--pad);
+  z-index: 5;
+  width: min(380px, 25vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.tagline {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+}
+
+.tagline em {
+  font-style: normal;
+  color: var(--pink);
+}
+
+.primary,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-4);
+  padding: 8px 8px 8px 24px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur-base);
+}
+
+.primary i,
+.pill i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-red);
+  color: #fff;
+  font-style: normal;
+}
+
+.primary:hover,
+.primary:focus-visible,
+.cv:hover .pill {
+  background: #fff;
+}
+
+.cvSlot {
+  position: absolute;
+  right: var(--pad);
+  bottom: var(--pad);
+  z-index: 5;
+}
+
+.cv {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 280px;
+  padding: 22px;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.07);
+  backdrop-filter: blur(14px);
+  color: inherit;
+  text-decoration: none;
+}
+
+.cvLabel {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.cvName {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.cvRole {
+  font-size: var(--text-sm);
+  opacity: 0.75;
+}
+
+.cv .pill {
+  margin-top: var(--space-4);
+}
+
+.cvGlare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--gx, 50%) var(--gy, 50%),
+    rgb(255 255 255 / 0.3),
+    transparent 55%
+  );
+  transition: opacity var(--dur-base);
+}
+
+.cv:hover .cvGlare {
+  opacity: 1;
+}
+
+.cue {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--edge) + 16px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.cue::after {
+  content: '';
+  width: 1px;
+  height: 18px;
+  background: currentColor;
+  transform-origin: top;
+  animation: cue 2s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    scale: 1.08;
+    opacity: 0.8;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@media (max-width: 760px) {
+  .prologue {
+    --edge: 6px;
+    --radius: 20px;
+    --ph-h: calc(var(--card-h) * 0.7);
+    --pad: calc(var(--edge) + 18px);
+  }
+
+  .nav,
+  .cvSlot,
+  .cue {
+    display: none;
+  }
+
+  .name {
+    top: calc(var(--edge) + var(--card-h) * 0.15);
+    font-size: 19vw;
+  }
+
+  .copy {
+    right: var(--pad);
+    width: auto;
+    gap: var(--space-4);
+  }
+
+  .tagline {
+    font-size: 22px;
+  }
+}

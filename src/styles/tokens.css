@@ -1,0 +1,96 @@
+:root {
+  --color-void: #07070a;
+  --color-space: #0e0e13;
+  --color-surface: #16161d;
+  --color-line: #2a2a33;
+  --color-text: #ede8e0;
+  --color-text-muted: #9a958e;
+  --color-accent: #c8323c;
+  --color-accent-deep: #7a0f18;
+  --color-accent-text: #e5484d;
+
+  /* Landing (light) palette */
+  --color-cream: #f5efe3;
+  --color-cream-deep: #ebe1cf;
+  --color-ink: #1f1d1b;
+  --color-ink-muted: #6b655d;
+  --color-red: #c8323c;
+  --color-night: #0b1a33;
+
+  --font-display: 'Outfit Variable', system-ui, sans-serif;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --text-xs: clamp(0.6875rem, 0.6667rem + 0.0926vw, 0.75rem);
+  --text-sm: clamp(0.8125rem, 0.7917rem + 0.0926vw, 0.875rem);
+  --text-base: clamp(0.9375rem, 0.8958rem + 0.1852vw, 1.0625rem);
+  --text-lg: clamp(1.125rem, 1.0417rem + 0.3704vw, 1.375rem);
+  --text-xl: clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem);
+  --text-2xl: clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem);
+  --text-3xl: clamp(2.25rem, 1.3333rem + 4.0741vw, 5rem);
+  --text-display: clamp(2.5rem, 1.1667rem + 5.9259vw, 6.5rem);
+
+  --weight-display: 300;
+  --tracking-display: 0.12em;
+  --tracking-label: 0.22em;
+  --leading-display: 1.05;
+  --leading-body: 1.7;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --space-9: 6rem;
+  --space-10: 8rem;
+  --space-11: 10rem;
+  --space-12: 12rem;
+
+  --radius-pill: 999px;
+  --radius-soft: 28px;
+
+  --layer-ui: #ede8e0;
+  --layer-api: #e5484d;
+  --layer-ai: #c8323c;
+  --layer-data: #7a0f18;
+
+  --inset-x: 7vw;
+  --frame-bar: max(48px, 9vh);
+
+  --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 200ms;
+  --dur-base: 400ms;
+  --dur-slow: 800ms;
+  --dur-scene: 1200ms;
+
+  --z-space: 0;
+  --z-scene: 1;
+  --z-frame: 10;
+  --z-chrome: 12;
+  --z-opening: 20;
+  --z-cursor: 30;
+}
+
+/* Inside space the accent becomes starlight blue; red belongs to the landing. */
+:root[data-tone='space'] {
+  --color-void: #04060c;
+  --color-space: #0a1020;
+  --color-surface: #111a2e;
+  --color-line: #233049;
+  --color-text: #eef2f8;
+  --color-text-muted: #94a0b4;
+  --color-accent: #4f8cff;
+  --color-accent-deep: #1b3a6b;
+  --color-accent-text: #8fb6ff;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --inset-x: 6vw;
+    --frame-bar: max(48px, 7vh);
+  }
+}

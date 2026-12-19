@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Through The Eye: Landing Concept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Cinzel:wght@400;500&family=Instrument+Serif&family=Inter:wght@300;400;500&family=JetBrains+Mono&family=Outfit:wght@300&family=Syncopate&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void: #07070A;
+  --text: #EDE8E0;
+  --muted: #9A958E;
+  --accent: #C8323C;
+  --accent-deep: #7A0F18;
+  --accent-text: #E5484D;
+  --font-display: 'Outfit', sans-serif;
+  --display-weight: 300;
+  --display-scale: 0.82;
+  --display-track: 0.12em;
+  --display-case: uppercase;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --bar: 9vh;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--void); color: var(--text); font-family: var(--font-body); }
+body { overflow-x: hidden; }
+.track { height: 750vh; }
+.stage { position: fixed; inset: 0; overflow: hidden; }
+#space { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.glow { position: absolute; right: 4vw; top: 12vh; width: 80vmin; height: 80vmin; border-radius: 50%; background: radial-gradient(circle, rgba(122, 15, 24, 0.55), rgba(122, 15, 24, 0) 65%); }
+.portrait-wrap { position: absolute; right: 7vw; bottom: 0; height: 92vh; aspect-ratio: 3 / 4; }
+.portrait { width: 100%; height: 100%; }
+.portrait svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.catch { animation: glint 4s ease-in-out infinite; }
+.rim { animation: breathe 6s ease-in-out infinite; }
+@keyframes glint { 50% { opacity: 0.35; } }
+@keyframes breathe { 50% { opacity: 0.7; } }
+
+.hero-copy { position: absolute; left: 7vw; top: 0; bottom: 0; max-width: 48vw; display: flex; flex-direction: column; justify-content: center; }
+.label { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent-text); }
+.name { font-family: var(--font-display); font-weight: var(--display-weight); text-transform: var(--display-case); letter-spacing: var(--display-track); font-size: calc(clamp(3rem, 7.5vw, 8rem) * var(--display-scale)); line-height: 1.02; margin: 0.35em 0 0.35em; }
+.name .line { display: block; overflow: hidden; padding-bottom: 0.04em; }
+.name .line span { display: inline-block; }
+.sub { color: var(--muted); font-size: clamp(1rem, 1.25vw, 1.25rem); font-weight: 300; letter-spacing: 0.02em; }
+.credits { display: flex; gap: 2.75rem; margin-top: 2.75rem; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.credits b { display: block; margin-top: 0.6em; color: var(--text); font-weight: 400; letter-spacing: 0.12em; }
+.skip { align-self: flex-start; margin-top: 2.75rem; color: var(--text); font-size: 13px; letter-spacing: 0.1em; text-decoration: none; padding-bottom: 6px; border-bottom: 1px solid rgba(237, 232, 224, 0.35); transition: border-color 0.3s; }
+.skip:hover { border-color: var(--accent); }
+
+.iris { --iris: 10vmax; --pupil: 4.5vmax; position: absolute; left: 50%; top: 50%; width: 150vmax; height: 150vmax; margin: -75vmax 0 0 -75vmax; opacity: 0; pointer-events: none;
+  background:
+    radial-gradient(circle, transparent 0 var(--pupil), rgba(229, 72, 77, 0.6) calc(var(--pupil) + 0.5vmax), transparent calc(var(--pupil) + 4vmax)),
+    radial-gradient(circle, transparent 0 calc(var(--iris) * 0.84), rgba(0, 0, 0, 0.92) calc(var(--iris) * 0.97), var(--void) var(--iris)),
+    repeating-conic-gradient(rgba(200, 50, 60, 0.45) 0deg 0.5deg, rgba(60, 8, 14, 0.9) 0.5deg 1.6deg, rgba(140, 28, 36, 0.6) 1.6deg 2.3deg),
+    radial-gradient(circle, #a01d28 0, #4a0a10 calc(var(--iris) * 0.6), #1a0406 var(--iris));
+  -webkit-mask: radial-gradient(circle, transparent var(--pupil), #000 calc(var(--pupil) + 1px));
+  mask: radial-gradient(circle, transparent var(--pupil), #000 calc(var(--pupil) + 1px)); }
+
+.warp-title { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; color: var(--text); opacity: 0; }
+
+.planet { position: absolute; left: 50%; top: 100%; width: 260vmax; height: 260vmax; margin-left: -130vmax; border-radius: 50%; transform-origin: 50% 0;
+  background: radial-gradient(circle at 50% 0%, #3a0c12 0, #12050a 18%, #060305 45%);
+  box-shadow: 0 0 140px 40px rgba(200, 50, 60, 0.28), inset 0 40px 90px rgba(229, 72, 77, 0.35); }
+
+.surface { position: absolute; inset: 0; opacity: 0; }
+.sky { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 30%, rgba(122, 15, 24, 0.28) 62%, rgba(200, 50, 60, 0.18) 70%, transparent 82%); }
+.sun { position: absolute; left: 63%; top: 61%; width: 14px; height: 14px; border-radius: 50%; background: #fff3ea; box-shadow: 0 0 30px 10px rgba(229, 72, 77, 0.65), 0 0 140px 60px rgba(200, 50, 60, 0.25); }
+.ridge { position: absolute; left: -20%; width: 140%; bottom: 0; transform-origin: 50% 100%; }
+.ridge.far { height: 56vh; }
+.ridge.mid { height: 44vh; }
+.ridge.near { height: 32vh; }
+
+.chapter { position: absolute; left: 7vw; top: 18vh; max-width: 520px; }
+.chapter > * { opacity: 0; }
+.chapter-title { font-family: var(--font-display); font-weight: var(--display-weight); text-transform: var(--display-case); letter-spacing: var(--display-track); font-size: calc(clamp(2.75rem, 6vw, 6rem) * var(--display-scale)); line-height: 1; margin: 0.4em 0 0.45em; }
+.lead { font-size: clamp(1.1rem, 1.5vw, 1.4rem); font-weight: 300; }
+.body { margin-top: 1rem; color: var(--muted); line-height: 1.7; font-size: 15px; }
+
+.rail { position: absolute; right: 2.4vw; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 18px; list-style: none; z-index: 5; }
+.rail li { display: flex; align-items: center; justify-content: flex-end; gap: 14px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: transparent; transition: color 0.5s; cursor: pointer; }
+.rail li::after { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #3a3a44; transition: all 0.5s; }
+.rail li:hover { color: var(--muted); }
+.rail li.on { color: var(--text); }
+.rail li.on::after { width: 8px; height: 8px; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.65)); }
+.grain { position: absolute; inset: -50%; pointer-events: none; opacity: 0.07; animation: grain 0.8s steps(4) infinite;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+@keyframes grain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-2%, -1%); } }
+
+.bar { position: absolute; left: 0; right: 0; height: 50vh; background: #000; z-index: 10; }
+.bar.top { top: 0; }
+.bar.bottom { bottom: 0; }
+.slit { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--accent); box-shadow: 0 0 18px 2px var(--accent); transform: scaleX(0); z-index: 11; }
+
+.chrome { position: absolute; left: 0; right: 0; height: var(--bar); display: flex; align-items: center; justify-content: space-between; padding: 0 2.4vw; z-index: 12; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.chrome.top { top: 0; }
+.chrome.bottom { bottom: 0; }
+.monogram { color: var(--text); font-size: 14px; letter-spacing: 0.3em; }
+.resume { color: var(--text); text-decoration: none; padding: 8px 16px; border: 1px solid rgba(200, 50, 60, 0.7); border-radius: 2px; transition: background 0.3s; }
+.resume:hover { background: rgba(200, 50, 60, 0.15); }
+.cue { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.cue i { width: 1px; height: 18px; background: var(--accent); animation: cue 2s ease-in-out infinite; transform-origin: top; }
+@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+.timecode { color: var(--text); font-variant-numeric: tabular-nums; }
+.timecode::before { content: '\25CF'; color: var(--accent); margin-right: 10px; animation: glint 1.6s steps(1) infinite; }
+
+.font-switch { display: flex; gap: 6px; align-items: center; }
+.font-switch span { color: #5d5a55; margin-right: 6px; }
+.font-switch button { background: none; border: 1px solid #2A2A33; color: var(--muted); font: inherit; font-size: 10px; letter-spacing: 0.12em; padding: 6px 10px; cursor: pointer; border-radius: 2px; }
+.font-switch button.on { color: var(--text); border-color: var(--accent); }
+
+@media (max-width: 760px) {
+  :root { --bar: 7vh; }
+  .portrait-wrap { right: auto; left: 50%; margin-left: -34.5vh; height: 92vh; }
+  .glow { right: auto; left: 50%; margin-left: -40vmin; }
+  .hero-copy { left: 0; right: 0; top: auto; bottom: var(--bar); max-width: none; padding: 30vh 6vw 3vh; background: linear-gradient(to top, var(--void) 45%, transparent); }
+  .name { font-size: calc(clamp(2.6rem, 13vw, 4rem) * var(--display-scale)); }
+  .credits { gap: 1.25rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .skip { margin-top: 1.5rem; }
+  .rail li { font-size: 0; gap: 0; }
+  .font-switch, .timecode { display: none; }
+  .chapter { left: 6vw; right: 6vw; top: 14vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grain, .catch, .rim, .cue i { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="space"></canvas>
+
+  <div class="glow"></div>
+  <div class="portrait-wrap">
+    <div class="portrait">
+      <svg viewBox="0 0 600 800" aria-hidden="true">
+        <defs>
+          <radialGradient id="skin" cx="38%" cy="38%" r="70%">
+            <stop offset="0" stop-color="#1c1617"/>
+            <stop offset="0.55" stop-color="#0e0b0d"/>
+            <stop offset="1" stop-color="#060508"/>
+          </radialGradient>
+          <radialGradient id="irisFill">
+            <stop offset="0" stop-color="#b3232e"/>
+            <stop offset="0.6" stop-color="#4a0a10"/>
+            <stop offset="1" stop-color="#1a0406"/>
+          </radialGradient>
+          <linearGradient id="rimLight" x1="0" x2="1">
+            <stop offset="0.55" stop-color="#E5484D" stop-opacity="0"/>
+            <stop offset="1" stop-color="#E5484D"/>
+          </linearGradient>
+          <filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+          <path id="shoulders" d="M20,800 C30,665 100,606 196,586 C238,577 256,545 262,470 L338,470 C344,545 362,577 404,586 C500,606 570,665 580,800 Z"/>
+          <path id="neck" d="M264,392 L262,480 L338,480 L336,392 Z"/>
+          <path id="head" d="M300,122 C240,122 206,172 206,242 C206,302 221,352 251,387 C271,410 286,420 300,420 C314,420 329,410 349,387 C379,352 394,302 394,242 C394,172 360,122 300,122 Z"/>
+          <path id="hair" d="M204,238 C196,160 243,102 306,102 C372,102 410,156 398,238 C390,192 371,164 342,154 C310,168 262,163 226,178 C213,192 207,212 204,238 Z"/>
+        </defs>
+        <use href="#shoulders" fill="#0d0b0e"/>
+        <use href="#neck" fill="#0f0c0f"/>
+        <use href="#head" fill="url(#skin)"/>
+        <use href="#hair" fill="#060507"/>
+        <ellipse cx="205" cy="258" rx="10" ry="22" fill="#100d10"/>
+        <ellipse cx="395" cy="258" rx="10" ry="22" fill="#0b090c"/>
+        <path d="M238,230 Q262,219 285,227" stroke="#050405" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M315,227 Q338,219 362,230" stroke="#050405" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M244,256 Q262,243 280,256 Q262,266 244,256 Z" fill="#120d0f"/>
+        <circle cx="262" cy="255" r="8" fill="url(#irisFill)"/>
+        <circle cx="262" cy="255" r="3.5" fill="#020202"/>
+        <circle class="catch" cx="265" cy="252" r="1.6" fill="#fff"/>
+        <path d="M320,256 Q338,243 356,256 Q338,266 320,256 Z" fill="#120d0f"/>
+        <circle cx="338" cy="255" r="8" fill="url(#irisFill)"/>
+        <circle cx="338" cy="255" r="3.5" fill="#020202"/>
+        <circle class="catch" cx="341" cy="252" r="1.6" fill="#fff"/>
+        <g class="rim" fill="none" stroke="url(#rimLight)">
+          <g class="rim-glow" filter="url(#blur)" stroke-width="10">
+            <use href="#head"/><use href="#shoulders"/><use href="#hair"/>
+          </g>
+          <g stroke-width="2.5">
+            <use href="#head"/><use href="#shoulders"/><use href="#hair"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="hero-copy">
+    <p class="label">AI Software Engineer</p>
+    <h1 class="name"><span class="line"><span>Vishvajit</span></span><span class="line"><span>Jadhav</span></span></h1>
+    <p class="sub">Java · Spring Boot · LLM &amp; RAG Systems</p>
+    <div class="credits">
+      <div>Based in<b>Pune, India</b></div>
+      <div>Currently<b>Speed IT Innovations</b></div>
+      <div>The story<b>Five chapters</b></div>
+    </div>
+    <a class="skip" href="#">Skip intro &rarr;</a>
+  </div>
+
+  <div class="iris"></div>
+  <p class="warp-title">The journey begins</p>
+
+  <div class="planet"></div>
+  <div class="surface">
+    <div class="sky"></div>
+    <div class="sun"></div>
+    <svg class="ridge far" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="farFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a131b"/><stop offset="0.5" stop-color="#22080c"/></linearGradient>
+        <linearGradient id="midFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c0a10"/><stop offset="0.5" stop-color="#110407"/></linearGradient>
+        <linearGradient id="nearFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160507"/><stop offset="0.6" stop-color="#050203"/></linearGradient>
+      </defs>
+      <path d="M0,400 L0,220 C120,190 220,150 340,170 C470,192 560,120 700,135 C860,152 950,200 1080,180 C1220,158 1320,110 1460,140 C1530,155 1570,170 1600,175 L1600,400 Z" fill="url(#farFill)"/>
+      <path d="M0,220 C120,190 220,150 340,170 C470,192 560,120 700,135 C860,152 950,200 1080,180 C1220,158 1320,110 1460,140 C1530,155 1570,170 1600,175" fill="none" stroke="rgba(229,72,77,0.55)" stroke-width="1.5"/>
+    </svg>
+    <svg class="ridge mid" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,400 L0,260 C160,230 260,250 420,215 C560,185 680,240 820,230 C980,218 1080,170 1240,200 C1380,226 1480,250 1600,235 L1600,400 Z" fill="url(#midFill)"/>
+      <path d="M0,260 C160,230 260,250 420,215 C560,185 680,240 820,230 C980,218 1080,170 1240,200 C1380,226 1480,250 1600,235" fill="none" stroke="rgba(229,72,77,0.3)" stroke-width="1.2"/>
+    </svg>
+    <svg class="ridge near" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,400 L0,300 C200,280 340,320 520,290 C700,262 820,300 980,310 C1160,322 1300,280 1600,300 L1600,400 Z" fill="url(#nearFill)"/>
+      <path d="M0,300 C200,280 340,320 520,290 C700,262 820,300 980,310 C1160,322 1300,280 1600,300" fill="none" stroke="rgba(229,72,77,0.18)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <section class="chapter">
+    <p class="label">Chapter I</p>
+    <h2 class="chapter-title">Origin</h2>
+    <p class="lead">Engineer by craft. Storyteller by nature.</p>
+    <p class="body">B.E. Computer Engineering, Pune, 2020 to 2024.<br>On stage, a theater writer and performer.<br>At work, backend systems and AI that hold up in production.</p>
+  </section>
+
+  <ul class="rail"></ul>
+
+  <div class="vignette"></div>
+  <div class="grain"></div>
+  <div class="bar top"></div>
+  <div class="bar bottom"></div>
+  <div class="slit"></div>
+
+  <header class="chrome top">
+    <span class="monogram">VJ</span>
+    <div class="font-switch">
+      <span>Prototype font</span>
+      <button data-font="outfit" class="on">Outfit</button>
+      <button data-font="cinzel">Cinzel</button>
+      <button data-font="instrument">Instrument</button>
+      <button data-font="bebas">Bebas</button>
+      <button data-font="syncopate">Syncopate</button>
+    </div>
+    <a class="resume" href="#">Resume</a>
+  </header>
+  <footer class="chrome bottom">
+    <span class="scene">00 &middot; Prologue</span>
+    <span class="cue">Scroll to enter<i></i></span>
+    <span class="timecode">00:00:00:00</span>
+  </footer>
+</div>
+<div class="track"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+const $ = (s) => document.querySelector(s);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CHAPTERS = ['Prologue', 'Origin', 'Toolkit', 'Journey', 'Creations', 'Impact', 'Epilogue'];
+const EYE = { x: 338 / 600, y: 255 / 800 };
+
+const FONTS = {
+  outfit: { family: "'Outfit', sans-serif", weight: 300, scale: 0.82, track: '0.12em', case: 'uppercase' },
+  cinzel: { family: "'Cinzel', serif", weight: 400, scale: 0.82, track: '0.06em', case: 'uppercase' },
+  instrument: { family: "'Instrument Serif', serif", weight: 400, scale: 1.12, track: '0em', case: 'none' },
+  bebas: { family: "'Bebas Neue', sans-serif", weight: 400, scale: 1.3, track: '0.03em', case: 'uppercase' },
+  syncopate: { family: "'Syncopate', sans-serif", weight: 400, scale: 0.58, track: '0.06em', case: 'uppercase' },
+};
+document.querySelectorAll('[data-font]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const font = FONTS[button.dataset.font];
+    const root = document.documentElement.style;
+    root.setProperty('--font-display', font.family);
+    root.setProperty('--display-weight', font.weight);
+    root.setProperty('--display-scale', font.scale);
+    root.setProperty('--display-track', font.track);
+    root.setProperty('--display-case', font.case);
+    document.querySelectorAll('[data-font]').forEach((b) => b.classList.toggle('on', b === button));
+  });
+});
+
+const rail = $('.rail');
+CHAPTERS.forEach((name, i) => {
+  const item = document.createElement('li');
+  item.textContent = name;
+  item.classList.toggle('on', i === 0);
+  rail.appendChild(item);
+});
+
+const lenis = new Lenis({ lerp: 0.075 });
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time) => lenis.raf(time * 1000));
+gsap.ticker.lagSmoothing(0);
+
+const camera = { warp: 0, drift: 0.0007, mx: 0, my: 0, tx: 0, ty: 0 };
+const canvas = $('#space');
+const ctx = canvas.getContext('2d');
+let width, height, dpr;
+const stars = [];
+
+function seedStar(star, z = Math.random() * 0.95 + 0.05) {
+  star.x = Math.random() * 2 - 1;
+  star.y = Math.random() * 2 - 1;
+  star.z = z;
+  star.pz = z;
+  star.red = Math.random() < 0.08;
+  return star;
+}
+function resizeCanvas() {
+  dpr = Math.min(devicePixelRatio || 1, 1.5);
+  width = canvas.width = innerWidth * dpr;
+  height = canvas.height = innerHeight * dpr;
+}
+resizeCanvas();
+addEventListener('resize', resizeCanvas);
+for (let i = 0; i < (innerWidth < 760 ? 380 : 900); i++) stars.push(seedStar({}));
+
+function drawSpace() {
+  camera.mx += (camera.tx - camera.mx) * 0.04;
+  camera.my += (camera.ty - camera.my) * 0.04;
+  ctx.clearRect(0, 0, width, height);
+  const focal = Math.max(width, height) * 0.55;
+  const cx = width / 2 - camera.mx * 24 * dpr;
+  const cy = height / 2 - camera.my * 16 * dpr;
+  const speed = camera.drift + camera.warp * 0.042;
+  for (const star of stars) {
+    star.pz = star.z;
+    star.z -= speed;
+    if (star.z <= 0.03) { seedStar(star, 1); continue; }
+    const x = cx + (star.x / star.z) * focal;
+    const y = cy + (star.y / star.z) * focal;
+    if (x < 0 || x > width || y < 0 || y > height) {
+      if (star.z < 0.5) seedStar(star, 1);
+      continue;
+    }
+    const alpha = Math.min(1, (1 - star.z) * 1.3);
+    const size = ((1 - star.z) * 1.6 + 0.3) * dpr;
+    ctx.fillStyle = ctx.strokeStyle = star.red ? `rgba(229,72,77,${alpha})` : `rgba(237,232,224,${alpha})`;
+    if (camera.warp > 0.02) {
+      ctx.lineWidth = size;
+      ctx.beginPath();
+      ctx.moveTo(cx + (star.x / star.pz) * focal, cy + (star.y / star.pz) * focal);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(x, y, size * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  requestAnimationFrame(drawSpace);
+}
+drawSpace();
+
+let atLanding = true;
+const parallaxX = gsap.quickTo('.portrait-wrap', 'x', { duration: 1.4, ease: 'power3' });
+const parallaxY = gsap.quickTo('.portrait-wrap', 'y', { duration: 1.4, ease: 'power3' });
+addEventListener('pointermove', (e) => {
+  camera.tx = (e.clientX / innerWidth) * 2 - 1;
+  camera.ty = (e.clientY / innerHeight) * 2 - 1;
+  parallaxX(atLanding ? -camera.tx * 14 : 0);
+  parallaxY(atLanding ? -camera.ty * 8 : 0);
+});
+
+const barHeight = () => Math.max(48, innerHeight * (innerWidth < 760 ? 0.07 : 0.09));
+
+lenis.stop();
+const intro = gsap.timeline({ defaults: { ease: 'expo.out' }, onComplete: startJourney });
+intro
+  .to('.slit', { scaleX: 1, duration: 1.1, ease: 'power3.inOut' })
+  .to('.bar', { height: barHeight, duration: 1.7, ease: 'expo.inOut' })
+  .to('.slit', { opacity: 0, duration: 0.6 }, '<0.35')
+  .fromTo('.portrait', { opacity: 0, filter: 'brightness(0)' }, { opacity: 1, filter: 'brightness(1)', duration: 2.6, ease: 'power2.out' }, '<0.1')
+  .fromTo('.glow', { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 2.6 }, '<')
+  .from('.hero-copy .label', { opacity: 0, y: 12, duration: 1 }, '<0.6')
+  .from('.name .line span', { yPercent: 115, duration: 1.6, stagger: 0.12 }, '<0.15')
+  .from('.sub, .credits, .skip', { opacity: 0, y: 16, duration: 1.2, stagger: 0.12 }, '<0.5')
+  .from('.chrome, .rail', { opacity: 0, duration: 1.2 }, '<');
+if (reduceMotion) intro.progress(1);
+['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((type) =>
+  addEventListener(type, () => intro.isActive() && intro.progress(1), { passive: true })
+);
+
+function timecode(seconds) {
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+  return `${pad(seconds / 3600)}:${pad((seconds / 60) % 60)}:${pad(seconds % 60)}:${pad((seconds % 1) * 24)}`;
+}
+
+let journeyStarted = false;
+function startJourney() {
+  if (journeyStarted) return;
+  journeyStarted = true;
+  lenis.start();
+  const portrait = $('.portrait');
+  const wrap = $('.portrait-wrap');
+  const eyeOffset = () => {
+    const box = wrap.getBoundingClientRect();
+    return {
+      x: innerWidth / 2 - (box.left + box.width * EYE.x),
+      y: innerHeight / 2 - (box.top + box.height * EYE.y),
+    };
+  };
+  gsap.set(portrait, { transformOrigin: `${EYE.x * 100}% ${EYE.y * 100}%` });
+
+  const sceneLabel = $('.scene');
+  const timecodeLabel = $('.timecode');
+  const railItems = [...rail.children];
+
+  gsap.timeline({
+    defaults: { ease: 'none' },
+    scrollTrigger: {
+      trigger: '.track',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 1.2,
+      invalidateOnRefresh: true,
+      onUpdate: ({ progress }) => {
+        atLanding = progress < 0.02;
+        timecodeLabel.textContent = timecode(progress * 154);
+        const chapter = progress > 0.8 ? 1 : 0;
+        sceneLabel.textContent = `0${chapter} · ${CHAPTERS[chapter]}`;
+        railItems.forEach((item, i) => item.classList.toggle('on', i === chapter));
+      },
+    },
+  })
+    .to('.hero-copy', { y: -60, opacity: 0, duration: 1.2, ease: 'power2.in' }, 0)
+    .to('.cue', { opacity: 0, duration: 0.6 }, 0)
+    .to('.glow', { opacity: 0, duration: 1.6 }, 0)
+    .to('.rim-glow', { opacity: 0, duration: 1.2 }, 0)
+    .to('.portrait .catch', { autoAlpha: 0, duration: 0.8 }, 0.6)
+    .to(portrait, { x: () => eyeOffset().x, y: () => eyeOffset().y, duration: 2.2, ease: 'power1.inOut' }, 0)
+    .to(portrait, { scale: 28, duration: 3, ease: 'power3.in' }, 0)
+    .to('.iris', { opacity: 1, duration: 0.3 }, 2.7)
+    .to(portrait, { opacity: 0, duration: 0.3 }, 3)
+    .to('.iris', { rotation: 40, duration: 2.2 }, 2.7)
+    .fromTo('.iris', { '--iris': '10vmax' }, { '--iris': '60vmax', duration: 1.3, ease: 'power2.in' }, 2.7)
+    .fromTo('.iris', { '--pupil': '4.5vmax' }, { '--pupil': '95vmax', duration: 1.4, ease: 'power3.in' }, 3.2)
+    .to('.iris', { autoAlpha: 0, duration: 0.2 }, 4.6)
+    .to(camera, { warp: 1, duration: 1, ease: 'power2.in' }, 4)
+    .fromTo('.warp-title', { opacity: 0, letterSpacing: '0.2em' }, { opacity: 1, letterSpacing: '0.7em', duration: 0.8 }, 4.5)
+    .to('.warp-title', { opacity: 0, duration: 0.5 }, 5.5)
+    .to(camera, { warp: 0.05, duration: 1.2, ease: 'power2.out' }, 5.1)
+    .to('.planet', { y: () => -innerHeight * 0.42, duration: 1.4, ease: 'power2.out' }, 5.6)
+    .to('.planet', { y: () => -innerHeight * 0.75, scale: 3, duration: 1.2, ease: 'power2.in' }, 7)
+    .to(camera, { warp: 0, drift: 0.00015, duration: 1 }, 7)
+    .to('.surface', { opacity: 1, duration: 0.7 }, 7.7)
+    .to('.planet', { opacity: 0, duration: 0.4 }, 8)
+    .fromTo('.ridge.far', { yPercent: 35 }, { yPercent: 0, duration: 1.4, ease: 'power2.out' }, 7.7)
+    .fromTo('.ridge.mid', { yPercent: 55 }, { yPercent: 0, duration: 1.4, ease: 'power2.out' }, 7.7)
+    .fromTo('.ridge.near', { yPercent: 80 }, { yPercent: 0, duration: 1.4, ease: 'power2.out' }, 7.7)
+    .fromTo('.chapter > *', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.15, ease: 'power2.out' }, 8.4)
+    .to('.ridge.near', { scale: 1.35, duration: 1.8 }, 9.1)
+    .to('.ridge.mid', { scale: 1.15, duration: 1.8 }, 9.1)
+    .to('.ridge.far', { scale: 1.05, duration: 1.8 }, 9.1)
+    .to('.sun', { y: -12, duration: 1.8 }, 9.1);
+
+  $('.skip').addEventListener('click', (e) => {
+    e.preventDefault();
+    lenis.scrollTo(document.documentElement.scrollHeight, { duration: 3.5 });
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hero option 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+<style>
+  :root { --cream:#f5efe3; --ink:#1f1d1b; --red:#c8323c; }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { background:var(--cream); font-family:Inter, sans-serif; overflow:hidden }
+  section { position:relative; height:100vh; padding:16px }
+
+  /* Background themes */
+  .stage { --bg:radial-gradient(ellipse at 50% 38%, #4a1a1f 0%, #1c1013 42%, #0d0a0b 80%); --fg:var(--cream); --name:var(--red); --glow:rgb(200 50 60 / .55); --glass:rgb(255 255 255 / .07); --line:rgb(255 255 255 / .16); --accent:#ff6b72; --btnbg:var(--cream); --btnfg:var(--ink);
+    position:relative; height:100%; border-radius:36px; overflow:hidden; background:var(--bg); color:var(--fg); transition:background .6s }
+  .stage[data-bg='midnight'] { --bg:radial-gradient(ellipse at 50% 38%, #1d3a6e 0%, #0c1830 45%, #060b16 82%); --name:#f5efe3; --glow:rgb(79 140 255 / .5); --accent:#8fb6ff }
+  .stage[data-bg='cream'] { --bg:radial-gradient(ellipse at 50% 40%, #fffaf0 0%, #f3e9d8 50%, #e8dcc6 100%); --fg:var(--ink); --name:var(--red); --glow:rgb(200 50 60 / .28); --glass:rgb(255 255 255 / .6); --line:rgb(31 29 27 / .1); --accent:var(--red); --btnbg:var(--ink); --btnfg:var(--cream) }
+
+  .mono { font:12px 'JetBrains Mono'; letter-spacing:.22em; text-transform:uppercase }
+  .logo { position:absolute; top:34px; left:40px; display:flex; align-items:center; gap:12px; z-index:6; font:800 22px Outfit; letter-spacing:.02em; text-transform:uppercase }
+  .logo img { width:46px; height:46px; border-radius:50%; object-fit:cover; object-position:50% 36%; box-shadow:0 0 0 2px currentColor }
+  .nav { position:absolute; top:44px; right:44px; z-index:6; display:flex; gap:34px; font:500 14px Inter; letter-spacing:.12em; text-transform:uppercase; opacity:.85 }
+
+  /* Spotlight behind him, breathing slowly */
+  .spot { position:absolute; left:50%; top:46%; width:min(980px,70vw); aspect-ratio:1; translate:-50% -50%; border-radius:50%; z-index:1;
+    background:radial-gradient(circle, var(--glow) 0%, transparent 62%); animation:breathe 7s ease-in-out infinite }
+  @keyframes breathe { 50% { scale:1.08; opacity:.8 } }
+  .ring { position:absolute; left:50%; top:44%; width:min(700px,52vw); aspect-ratio:1; translate:-50% -50%; border-radius:50%; z-index:1; border:1px dashed var(--line); animation:spin 80s linear infinite }
+  @keyframes spin { to { rotate:360deg } }
+
+  /* One-line name, tucked behind his head */
+  .name { position:absolute; left:0; right:0; top:13%; z-index:2; text-align:center; white-space:nowrap;
+    font:900 min(17.5vw, 30vh)/.8 Outfit; letter-spacing:-.04em; text-transform:uppercase; color:var(--name) }
+  .photo { position:absolute; bottom:0; left:50%; height:95%; translate:-50% 0; z-index:3; filter:drop-shadow(0 30px 60px rgb(0 0 0 / .45)) }
+  .tilt { will-change:transform; transition:transform 1s cubic-bezier(.16,1,.3,1) }
+
+  .left { position:absolute; left:40px; bottom:40px; width:min(380px,25vw); z-index:5; display:flex; flex-direction:column; gap:18px }
+  .left h2 { font:600 clamp(22px,2vw,30px)/1.18 Outfit; letter-spacing:-.01em; min-height:3.6em }
+  .left h2 em { font-style:normal; color:var(--accent) }
+  .btn { display:inline-flex; align-items:center; gap:14px; padding:8px 8px 8px 24px; border-radius:99px; font:500 16px Inter; text-decoration:none; background:var(--btnbg); color:var(--btnfg); align-self:flex-start }
+  .btn i { width:40px; height:40px; border-radius:50%; display:grid; place-items:center; font-style:normal; background:var(--red); color:#fff }
+  .cv { position:absolute; right:40px; bottom:40px; z-index:5; width:280px; color:inherit; text-decoration:none; padding:22px; border-radius:22px; overflow:hidden; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(14px); transition:transform .5s cubic-bezier(.16,1,.3,1) }
+  .cv b { display:block; font:600 22px Outfit; margin:8px 0 4px }
+  .cv .btn { margin-top:18px }
+  .cv::after { content:''; position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .4s; background:radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgb(255 255 255/.35), transparent 55%) }
+  .cv:hover::after { opacity:1 }
+  .float { position:absolute; z-index:4; padding:8px 14px; border-radius:99px; font:12px 'JetBrains Mono'; letter-spacing:.06em; background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(8px); animation:bob 6s ease-in-out infinite }
+  @keyframes bob { 50% { translate:0 -10px } }
+
+  /* Review switchers */
+  .switch { position:fixed; left:50%; bottom:26px; translate:-50% 0; z-index:50; display:flex; gap:14px; align-items:center; padding:8px 12px; border-radius:99px; background:#fff; box-shadow:0 8px 30px rgb(0 0 0/.25); font:12px 'JetBrains Mono'; color:#1f1d1b }
+  .switch button { border:0; background:none; padding:6px 10px; border-radius:99px; font:inherit; cursor:pointer; color:#6b655d }
+  .switch button[aria-pressed='true'] { background:#1f1d1b; color:#f5efe3 }
+  .switch span { opacity:.5; margin-left:6px }
+</style>
+</head>
+<body>
+<section>
+  <div class="stage" id="stage" data-bg="ink">
+    <div class="logo"><img src="portrait.webp" alt="" />Vishvajit</div>
+    <nav class="nav"><span>Work</span><span>About</span><span>Contact</span></nav>
+    <div class="spot"></div>
+    <div class="ring"></div>
+    <div class="name tilt" data-depth="-0.4">Vishvajit</div>
+    <img class="photo tilt" data-depth="1" src="portrait-cutout.webp" alt="Vishvajit Jadhav" />
+    <span class="float" style="left:22%;top:44%">LLM · RAG</span>
+    <span class="float" style="right:21%;top:52%;animation-delay:-2s">SPRING BOOT</span>
+    <span class="float" style="right:25%;top:30%;animation-delay:-4s">BUILT TO SCALE</span>
+    <div class="left">
+      <p class="mono" style="opacity:.7">— AI Software Engineer · Pune</p>
+      <h2 id="line"></h2>
+      <a class="btn" href="#">View my work <i>→</i></a>
+    </div>
+    <a class="cv" href="#"><span class="mono" style="opacity:.6">Résumé · PDF</span><b>Vishvajit Jadhav</b><span style="opacity:.75">AI Software Engineer · Speed IT Innovations</span><br/><span class="btn">Download CV <i>↓</i></span></a>
+  </div>
+</section>
+
+<div class="switch">
+  <span>BG</span>
+  <button data-bg="ink" aria-pressed="true">Ink wine</button>
+  <button data-bg="midnight">Midnight</button>
+  <button data-bg="cream">Cream</button>
+  <span>LINE</span>
+  <button data-line="0" aria-pressed="true">1</button>
+  <button data-line="1">2</button>
+  <button data-line="2">3</button>
+  <button data-line="3">4</button>
+  <button data-line="4">5</button>
+  <button data-line="5">6</button>
+  <button data-line="6">7</button>
+</div>
+
+<script>
+  const LINES = [
+    'Teaching software to <em>think</em>, and engineering it to <em>scale</em>.',
+    'Anyone can call a model. I build what it <em>stands on</em>.',
+    'Prompts are easy. <em>Production</em> is my job.',
+    'Your AI demo works. I make it survive <em>Monday morning</em>.',
+    'Models change every month. <em>Good engineering</em> doesn’t.',
+    'When a million users show up, my AI <em>still answers</em>.',
+    'Built to <em>think</em>. Engineered to <em>scale</em>. Shipped to <em>last</em>.',
+  ];
+  const stage = document.getElementById('stage');
+  const line = document.getElementById('line');
+  line.innerHTML = LINES[0];
+  const press = (group, btn) => document.querySelectorAll(`[data-${group}]`).forEach((b) => b.tagName === 'BUTTON' && b.setAttribute('aria-pressed', b === btn));
+  document.querySelectorAll('.switch button').forEach((btn) => btn.addEventListener('click', () => {
+    if (btn.dataset.bg) { stage.dataset.bg = btn.dataset.bg; press('bg', btn); }
+    else { line.innerHTML = LINES[btn.dataset.line]; press('line', btn); }
+  }));
+
+  addEventListener('pointermove', (e) => {
+    const nx = e.clientX / innerWidth * 2 - 1, ny = e.clientY / innerHeight * 2 - 1;
+    document.querySelectorAll('.tilt').forEach((el) => {
+      const d = +el.dataset.depth;
+      el.style.transform = `perspective(1200px) rotateY(${nx * 5 * d}deg) rotateX(${-ny * 3 * d}deg) translate(${-nx * 14 * d}px, ${-ny * 8 * d}px)`;
+    });
+  });
+  const cv = document.querySelector('.cv');
+  cv.addEventListener('pointermove', (e) => {
+    const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+    cv.style.transform = `perspective(700px) rotateY(${px * 14}deg) rotateX(${-py * 12}deg) translate(${px * 8}px, ${py * 6}px)`;
+    cv.style.setProperty('--gx', `${(px + .5) * 100}%`); cv.style.setProperty('--gy', `${(py + .5) * 100}%`);
+  });
+  cv.addEventListener('pointerleave', () => (cv.style.transform = ''));
+</script>
+</body>
+</html>

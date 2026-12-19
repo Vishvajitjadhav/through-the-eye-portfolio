@@ -1,0 +1,7 @@
+.starfield {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-space);
+  width: 100%;
+  height: 100%;
+}

@@ -1,0 +1,33 @@
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-opening);
+  pointer-events: none;
+}
+
+.curtain {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: var(--color-red);
+}
+
+.top {
+  top: 0;
+}
+
+.bottom {
+  bottom: 0;
+}
+
+.slit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--color-cream);
+  box-shadow: 0 0 18px 2px var(--color-cream);
+  transform: scaleX(0);
+}

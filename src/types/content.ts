@@ -1,0 +1,111 @@
+/** Year and month, e.g. "2026-05". */
+export type YearMonth = `${number}-${number}`;
+
+export interface Link {
+  label: string;
+  href: string;
+}
+
+/** A portrait crop. Eye position and iris radius are fractions of the image width/height. */
+export interface PortraitCrop {
+  src: string;
+  width: number;
+  height: number;
+  /** Horizontal `object-position`, 0 (left) to 1 (right). */
+  focusX: number;
+  eye: { x: number; y: number; irisRadius: number };
+}
+
+export interface Profile {
+  firstName: string;
+  lastName: string;
+  role: string;
+  stack: string;
+  location: string;
+  currentCompany: string;
+  hook: string;
+  about: string[];
+  email: string;
+  links: Link[];
+  resumeUrl: string;
+  /** Name the file is saved under when downloaded. */
+  resumeFileName: string;
+  portrait: { alt: string; desktop: PortraitCrop; mobile: PortraitCrop };
+}
+
+export interface Chapter {
+  id: string;
+  label: string;
+  numeral?: string;
+}
+
+export interface SkillGroup {
+  id: string;
+  name: string;
+  skills: string[];
+}
+
+export interface Experience {
+  id: string;
+  role: string;
+  company: string;
+  location: string;
+  start: YearMonth;
+  end: YearMonth | null;
+  outcomes: string[];
+  stack: string[];
+}
+
+export type ArchitectureLayerName = 'UI' | 'API' | 'AI' | 'Data';
+
+export interface ArchitectureLayer {
+  name: ArchitectureLayerName;
+  notes: string[];
+}
+
+export interface ProjectImage {
+  src: string;
+  alt: string;
+  /** True for concept art, so the page labels it and never passes it off as a screenshot. */
+  illustration?: boolean;
+}
+
+export interface Project {
+  slug: string;
+  name: string;
+  tagline: string;
+  date: YearMonth;
+  stack: string[];
+  live: boolean;
+  /** Built at a job rather than independently. */
+  work?: { company: string };
+  problem: string;
+  solution: string;
+  layers: ArchitectureLayer[];
+  decisions: string[];
+  challenges: string[];
+  impact: string[];
+  links: Link[];
+  images: ProjectImage[];
+}
+
+export interface Education {
+  degree: string;
+  institution: string;
+  location: string;
+  start: YearMonth;
+  end: YearMonth;
+  grade: string;
+}
+
+export interface ImpactStat {
+  value: number;
+  decimals?: number;
+  label: string;
+}
+
+export interface Achievement {
+  kind: 'leadership' | 'milestone' | 'certification';
+  title: string;
+  detail?: string;
+}

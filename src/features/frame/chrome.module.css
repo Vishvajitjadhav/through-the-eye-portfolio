@@ -1,0 +1,147 @@
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: var(--z-chrome);
+  height: var(--frame-bar);
+  padding: 0 2.4vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.top {
+  top: 0;
+}
+
+.bottom {
+  bottom: 0;
+}
+
+.monogram {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  letter-spacing: 0.18em;
+  text-decoration: none;
+}
+
+.resume {
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+  border-radius: var(--radius-pill);
+  transition: background var(--dur-base);
+}
+
+.resume:hover {
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+}
+
+.cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  transition: opacity var(--dur-slow);
+}
+
+.cue::after {
+  content: '';
+  width: 1px;
+  height: 18px;
+  background: var(--color-accent);
+  animation: cue 2s ease-in-out infinite;
+}
+
+.cueHidden {
+  opacity: 0;
+}
+
+.scene,
+.timecode {
+  min-width: 12ch;
+}
+
+.timecode {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.timecode::before {
+  content: '\25CF';
+  margin-right: var(--space-3);
+  color: var(--color-accent);
+}
+
+@keyframes cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  51% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (max-width: 760px) {
+  .timecode {
+    display: none;
+  }
+}
+
+.bar {
+  transition: color var(--dur-slow);
+}
+
+.monogram {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 36%;
+  box-shadow: 0 0 0 1.5px currentColor;
+}
+
+:global(html[data-tone='light']) .top,
+:global(html[data-tone='light']) .bottom {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.top,
+.bottom {
+  transition: opacity var(--dur-slow);
+}
+
+@media (max-width: 760px) {
+  .monogramName {
+    display: none;
+  }
+}
