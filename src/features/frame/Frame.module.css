@@ -16,6 +16,15 @@
   opacity: 0;
 }
 
+/*
+ * In space the vignette is drawn inside the 3D post-processing pass instead, and the film grain is
+ * dropped: each extra full-screen layer costs integrated GPUs real frame rate over the 3D scene.
+ */
+:global(html[data-tone='space']) .vignette,
+:global(html[data-tone='space']) .grain {
+  display: none;
+}
+
 .vignette {
   inset: 0;
   background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.65));

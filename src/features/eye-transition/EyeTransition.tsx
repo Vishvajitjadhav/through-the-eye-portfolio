@@ -5,7 +5,6 @@ import { SCENES } from '@/features/story/storyboard';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { eyeInBox, layoutBox } from './eyePosition';
 import styles from './EyeTransition.module.css';
-import { useEyeAutopilot } from './useEyeAutopilot';
 
 /** Final zoom: deep enough that the iris covers the whole screen. */
 const ZOOM = 90;
@@ -34,7 +33,6 @@ const PUPIL_GROWTH = 6;
 export function EyeTransition() {
   const eyeRef = useRef<HTMLDivElement>(null);
   const pupilRef = useRef<HTMLDivElement>(null);
-  useEyeAutopilot();
 
   useGSAP(() => {
     const mm = gsap.matchMedia();

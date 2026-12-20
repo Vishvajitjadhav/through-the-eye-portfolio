@@ -7,6 +7,10 @@ export interface ScrollOptions {
   duration?: number;
   /** Ignore the visitor's own scrolling until it arrives. */
   lock?: boolean;
+  /** Progress over time, 0 to 1 in and out. Defaults to Lenis' ease-out. */
+  easing?: (t: number) => number;
+  /** Called on arrival. */
+  onComplete?: () => void;
 }
 
 export interface StoryControls {
@@ -15,6 +19,8 @@ export interface StoryControls {
   setScrollLocked: (locked: boolean) => void;
   /** True while a scroll started by `scrollToProgress` is still travelling. */
   isAutoScrolling: () => boolean;
+  /** True while the opening sequence holds the page still. */
+  isScrollLocked: () => boolean;
 }
 
 export const StoryContext = createContext<StoryControls | null>(null);

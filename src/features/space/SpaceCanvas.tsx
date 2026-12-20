@@ -1,7 +1,7 @@
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CatmullRomCurve3, Vector3 } from 'three';
+import { CatmullRomCurve3, Vector3, type WebGLRenderer } from 'three';
 import { ProjectWindows } from '@/features/chapters/creations/ProjectWindows';
 import { ImpactBloom } from '@/features/chapters/impact/ImpactBloom';
 import { JourneyStations } from '@/features/chapters/journey/JourneyStations';
@@ -30,6 +30,9 @@ const DETAIL = {
   light: { stars: 3500, streaks: 500, dust: 180, clouds: 4, rocks: 140, maxDpr: 1 },
 };
 
+const INTEGRATED_GPU = /intel|uhd|iris|mali|adreno|powervr|swiftshader/i;
+const INTEGRATED_DPR = 0.8;
+
 interface SpaceCanvasProps {
   store: StoryStore;
   /** Render every frame only once space is visible; before that, one frame warms up the shaders. */
@@ -51,6 +54,16 @@ export default function SpaceCanvas({ store, active }: SpaceCanvasProps) {
 
   useEffect(() => trackPointer(), []);
 
+  // Integrated laptop GPUs (Intel UHD/Iris and the like) run out of pixel throughput long before
+  // anything else. Space is soft glows and stars, and all text is crisp HTML on top, so these
+  // GPUs render the 3D at 80% resolution: a third fewer pixels, hard to tell apart.
+  const onCreated = ({ gl }: { gl: WebGLRenderer }) => {
+    const context = gl.getContext();
+    const info = context.getExtension('WEBGL_debug_renderer_info');
+    const renderer = info ? String(context.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+    if (INTEGRATED_GPU.test(renderer)) setDpr(INTEGRATED_DPR);
+  };
+
   return (
     <Canvas
       className={styles.canvas}
@@ -58,8 +71,11 @@ export default function SpaceCanvas({ store, active }: SpaceCanvasProps) {
       frameloop={active ? 'always' : 'demand'}
       camera={{ fov: BASE_FOV, near: 0.1, far: 1600, position: [0, 0, 0] }}
       gl={{ antialias: false, powerPreference: 'high-performance' }}
+      onCreated={onCreated}
     >
-      <PerformanceMonitor onDecline={() => setDpr(1)} />
+      <PerformanceMonitor
+        onDecline={() => setDpr((current) => Math.min(current, INTEGRATED_DPR))}
+      />
       <ambientLight intensity={0.12} color="#8fb6ff" />
       <directionalLight
         position={SUN.clone().multiplyScalar(100)}

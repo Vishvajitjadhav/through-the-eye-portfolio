@@ -1,7 +1,7 @@
 # Through The Eye
 
 **The portfolio of Vishvajit Jadhav, AI Engineer.**
-*Built to think. Engineered to scale. Shipped to last.*
+_Built to think. Engineered to scale. Shipped to last._
 
 A cinematic, scroll-driven portfolio. You start at a portrait, dive into the eye, and fly through space past Earth, a field of skill logos, an asteroid belt, a ringed planet and floating project windows, until the story closes back into the eye.
 
@@ -9,22 +9,23 @@ A cinematic, scroll-driven portfolio. You start at a portrait, dive into the eye
 
 ## The story
 
-| | |
-|---|---|
-| ![Into space](docs/screenshots/02-into-space.jpg) | ![About, beside Earth](docs/screenshots/03-about-earth.jpg) |
-| **The dive.** One scroll carries you through the eye: a drawn iris locks onto the real one, then the pupil opens onto space. Scroll up and it plays back out. | **About.** A procedural Earth with oceans, climate-coloured land, clouds, city lights and atmosphere. |
-| ![Skills](docs/screenshots/04-skills.jpg) | ![Experience](docs/screenshots/05-experience.jpg) |
-| **Skills.** Real logos float in space, one cluster per discipline; hovering a discipline lights its cluster. | **Experience.** Every role on a dated timeline, the current one highlighted, with details for the selected role. |
-| ![Projects](docs/screenshots/06-projects.jpg) | ![Contact](docs/screenshots/07-contact.jpg) |
-| **Projects.** Each project floats as an app window showing its screenshot; click one to open its case study. | **Contact.** Email with one-click copy, links and résumé. |
+|                                                                                                                                                                      |                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| ![Into space](docs/screenshots/02-into-space.jpg)                                                                                                                    | ![About, beside Earth](docs/screenshots/03-about-earth.jpg)                                                      |
+| **The dive.** One scroll carries you slowly through the eye: a drawn iris locks onto the real one, then the pupil opens onto space. Scroll up and it plays back out. | **About.** A procedural Earth with oceans, climate-coloured land, clouds, city lights and atmosphere.            |
+| ![Skills](docs/screenshots/04-skills.jpg)                                                                                                                            | ![Experience](docs/screenshots/05-experience.jpg)                                                                |
+| **Skills.** Real logos float in space, one cluster per discipline; hovering a discipline lights its cluster.                                                         | **Experience.** Every role on a dated timeline, the current one highlighted, with details for the selected role. |
+| ![Projects](docs/screenshots/06-projects.jpg)                                                                                                                        | ![Contact](docs/screenshots/07-contact.jpg)                                                                      |
+| **Projects.** Each project floats as an app window showing its screenshot; click one to open its case study.                                                         | **Contact.** Email with one-click copy, links and résumé.                                                        |
 
 ![Ending: space closes into a pupil and pulls back to the portrait](docs/screenshots/08-ending.jpg)
 
 ## Features
 
 - **One continuous film.** A single scroll track drives every scene: GSAP ScrollTrigger timelines on the page, a camera flight through a Three.js scene behind it, Lenis for smooth scrolling.
+- **Guided scrolling.** Every wheel flick, swipe or arrow key glides calmly to the next stop: each chapter, and each role in Experience. Scrolling fast never skips content, and the eye dive always plays in full.
 - **The eye dive.** The portrait zooms toward the eye while the name and text glide away. A drawn iris is pinned to the real eye every frame, painted once and only moved on the GPU, so it stays smooth.
-- **Space that stays fast on laptops.** The Milky Way and nebula clouds are painted once into textures instead of being computed every frame. Every shader is compiled and drawn once during the landing, so nothing freezes the scroll later. Detail scales down on phones.
+- **Space that stays fast on laptops.** The Milky Way and nebula clouds are painted once into textures instead of being computed every frame. Every shader is compiled and drawn once during the landing, so nothing freezes the scroll later. Integrated laptop GPUs render the 3D at 80% resolution, and phones get less detail.
 - **Depth on the landing.** A cut-out portrait leans toward the cursor while the name and spotlight drift at different depths; the résumé card tilts and catches a glare.
 - **Accessible.** Reduced-motion users get simple fades and a 2D starfield. Content is real HTML, keyboard reachable, with visible focus.
 
@@ -43,13 +44,13 @@ npm install
 npm run dev        # http://localhost:5173
 ```
 
-| Command | What it does |
-|---|---|
-| `npm run build` | Type-check and build for production into `dist/` |
-| `npm run preview` | Serve the production build |
-| `npm run test` | Run the unit tests (Vitest) |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier |
+| Command           | What it does                                     |
+| ----------------- | ------------------------------------------------ |
+| `npm run build`   | Type-check and build for production into `dist/` |
+| `npm run preview` | Serve the production build                       |
+| `npm run test`    | Run the unit tests (Vitest)                      |
+| `npm run lint`    | ESLint                                           |
+| `npm run format`  | Prettier                                         |
 
 ### Updating content
 

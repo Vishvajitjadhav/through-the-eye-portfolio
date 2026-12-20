@@ -4,6 +4,7 @@ import {
   ChromaticAberration,
   EffectComposer,
   ToneMapping,
+  Vignette,
 } from '@react-three/postprocessing';
 import { ToneMappingMode, type ChromaticAberrationEffect } from 'postprocessing';
 import { useMemo, useRef } from 'react';
@@ -12,7 +13,11 @@ import type { SpaceFrameRef } from './spaceFrame';
 
 const BASE_ABERRATION = 0.0004;
 
-/** Bloom for the bright parts, a lens fringe that grows with cursor energy and warp, ACES tone mapping. */
+/**
+ * Bloom for the bright parts, a lens fringe that grows with cursor energy and warp, a vignette and
+ * ACES tone mapping. Everything after the bloom runs in one merged pass, so the vignette is free
+ * here, unlike a separate full-screen layer on the page.
+ */
 export function Effects({ frameRef }: { frameRef: SpaceFrameRef }) {
   const aberration = useRef<ChromaticAberrationEffect>(null);
   const offset = useMemo(() => new Vector2(BASE_ABERRATION, BASE_ABERRATION), []);
@@ -27,6 +32,7 @@ export function Effects({ frameRef }: { frameRef: SpaceFrameRef }) {
     <EffectComposer multisampling={0}>
       <Bloom
         mipmapBlur
+        levels={5}
         intensity={0.9}
         luminanceThreshold={0.85}
         luminanceSmoothing={0.1}
@@ -38,6 +44,7 @@ export function Effects({ frameRef }: { frameRef: SpaceFrameRef }) {
         radialModulation
         modulationOffset={0.35}
       />
+      <Vignette offset={0.3} darkness={0.65} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
     </EffectComposer>
   );

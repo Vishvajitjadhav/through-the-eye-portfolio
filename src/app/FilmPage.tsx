@@ -6,6 +6,7 @@ import { Chapters } from '@/features/chapters/Chapters';
 import { Cursor } from '@/features/cursor/Cursor';
 import { EyeTransition } from '@/features/eye-transition/EyeTransition';
 import { Frame } from '@/features/frame/Frame';
+import { GuidedScroll } from '@/features/guide/GuidedScroll';
 import { OpeningSequence } from '@/features/opening/OpeningSequence';
 import { Prologue } from '@/features/prologue/Prologue';
 import { Space } from '@/features/space/Space';
@@ -27,6 +28,7 @@ export function FilmPage() {
 
   return (
     <StoryProvider>
+      <GuidedScroll />
       <main className={styles.stage} inert={!!project}>
         <Space />
         <Prologue />

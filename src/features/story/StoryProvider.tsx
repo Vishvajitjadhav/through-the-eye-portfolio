@@ -44,7 +44,10 @@ export function StoryProvider({ children }: { children: ReactNode }) {
   const controls = useMemo<StoryControls>(
     () => ({
       store,
-      scrollToProgress: (progress, { immediate = false, duration = 3, lock = false } = {}) => {
+      scrollToProgress: (
+        progress,
+        { immediate = false, duration = 3, lock = false, easing, onComplete } = {},
+      ) => {
         const top = progress * ScrollTrigger.maxScroll(window);
         if (!lenisRef.current || immediate) {
           lenisRef.current?.scrollTo(top, { immediate: true, force: true });
@@ -55,11 +58,16 @@ export function StoryProvider({ children }: { children: ReactNode }) {
         lenisRef.current.scrollTo(top, {
           duration,
           lock,
+          easing,
           force: true,
-          onComplete: () => (autoScrollingRef.current = false),
+          onComplete: () => {
+            autoScrollingRef.current = false;
+            onComplete?.();
+          },
         });
       },
       isAutoScrolling: () => autoScrollingRef.current,
+      isScrollLocked: () => lockedRef.current,
       setScrollLocked: (locked) => {
         lockedRef.current = locked;
         if (locked) lenisRef.current?.stop();
