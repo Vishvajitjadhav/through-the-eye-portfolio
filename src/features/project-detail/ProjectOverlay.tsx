@@ -59,6 +59,18 @@ export function ProjectOverlay({ project }: { project: Project }) {
     scrollerRef.current?.scrollTo({ top: 0 });
   }, [project.slug]);
 
+  // Each project page gets its own title and description, for the browser tab and search results.
+  useEffect(() => {
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    const previous = { title: document.title, description: description?.content };
+    document.title = `${project.name} · Vishvajit Jadhav`;
+    description?.setAttribute('content', project.tagline);
+    return () => {
+      document.title = previous.title;
+      if (previous.description) description?.setAttribute('content', previous.description);
+    };
+  }, [project.name, project.tagline]);
+
   return (
     <MotionConfig reducedMotion="user">
       <motion.div

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cursor options</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #04060c; color: #eef2f8; font-family: Inter, sans-serif; cursor: none; }
+  section { position: relative; height: 100vh; display: grid; place-content: center; gap: 28px; text-align: center; overflow: hidden;
+    background: radial-gradient(ellipse at 70% 30%, #13254a 0%, #070b16 55%, #04060c 100%); border-bottom: 1px solid #1a2438; }
+  section::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 20% 30%, #fff8, transparent), radial-gradient(1px 1px at 80% 60%, #fff6, transparent), radial-gradient(1px 1px at 40% 80%, #fff5, transparent), radial-gradient(1px 1px at 65% 15%, #fff7, transparent), radial-gradient(1px 1px at 10% 70%, #fff5, transparent); }
+  .tag { font: 12px 'JetBrains Mono'; letter-spacing: .25em; color: #8fb6ff; text-transform: uppercase; }
+  h2 { font: 300 clamp(40px, 7vw, 96px)/1 Outfit; letter-spacing: .1em; text-transform: uppercase; }
+  p.lead { color: #94a0b4; max-width: 560px; margin: 0 auto; line-height: 1.6; }
+  .row { display: flex; gap: 18px; justify-content: center; align-items: center; flex-wrap: wrap; position: relative; }
+  .btn { padding: 14px 28px; border-radius: 99px; background: #f5efe3; color: #1f1d1b; font: 500 16px Inter; text-decoration: none; }
+  .link { padding: 14px 6px; color: #eef2f8; font: 500 16px Inter; text-decoration: none; border-bottom: 1px solid #fff5; }
+  .card { width: 200px; height: 120px; border-radius: 18px; background: #0b1426; border: 1px solid #233049; display: grid; place-items: center; font: 500 15px Inter; color: #cfd8ea; }
+  .pick { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; font: 12px 'JetBrains Mono'; letter-spacing: .2em; color: #94a0b4; }
+  [data-hover] { position: relative; }
+
+  /* 1 · Lens */
+  .lens { position: fixed; left: 0; top: 0; width: 18px; height: 18px; margin: -9px; border-radius: 50%; background: #fff; mix-blend-mode: difference; pointer-events: none; z-index: 99; transition: width .35s cubic-bezier(.16,1,.3,1), height .35s cubic-bezier(.16,1,.3,1), margin .35s cubic-bezier(.16,1,.3,1); }
+  .lens.big { width: 84px; height: 84px; margin: -42px; }
+
+  /* 2 · Comet */
+  canvas.trail { position: fixed; inset: 0; pointer-events: none; z-index: 98; }
+  .comet-ring { position: fixed; left: 0; top: 0; width: 56px; height: 56px; margin: -28px; border-radius: 50%; border: 1px solid #8fb6ff; opacity: 0; transform: scale(.4); pointer-events: none; z-index: 99; display: grid; place-items: center; font: 10px 'JetBrains Mono'; letter-spacing: .15em; color: #cfe0ff; transition: opacity .3s, transform .4s cubic-bezier(.16,1,.3,1); }
+  .comet-ring.on { opacity: 1; transform: scale(1); }
+
+  /* 3 · Orbit */
+  .orbit-dot { position: fixed; left: 0; top: 0; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ff6b72; pointer-events: none; z-index: 100; }
+  .orbit-frame { position: fixed; left: 0; top: 0; pointer-events: none; z-index: 99; border: 1px solid rgb(255 255 255 / .45); border-radius: 50%; transition: border-radius .35s, border-color .35s; }
+  .orbit-frame.locked { border-color: #ff6b72; }
+  .moon { position: absolute; left: 50%; top: -3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; }
+  .orbit-spin { position: absolute; inset: 0; animation: spin 2.4s linear infinite; }
+  .locked .orbit-spin { opacity: 0; }
+  @keyframes spin { to { rotate: 360deg; } }
+
+  /* 4 · Spotlight */
+  .glow { position: fixed; left: 0; top: 0; width: 520px; height: 520px; margin: -260px; border-radius: 50%; pointer-events: none; z-index: 1; background: radial-gradient(circle, rgb(120 160 255 / .22), transparent 60%); transition: background .4s; }
+  .glow.hot { background: radial-gradient(circle, rgb(255 120 126 / .28), transparent 60%); }
+  .spot-dot { position: fixed; left: 0; top: 0; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: #fff; pointer-events: none; z-index: 99; display: grid; place-items: center; font: 600 14px Inter; color: #1f1d1b; transition: width .35s cubic-bezier(.16,1,.3,1), height .35s cubic-bezier(.16,1,.3,1), margin .35s cubic-bezier(.16,1,.3,1); overflow: hidden; }
+  .spot-dot.big { width: 46px; height: 46px; margin: -23px; }
+  .spot-dot span { opacity: 0; transition: opacity .2s; }
+  .spot-dot.big span { opacity: 1; }
+  section > * { position: relative; z-index: 2; }
+</style>
+</head>
+<body>
+
+<section data-style="lens">
+  <p class="tag">Option 1 · Lens</p>
+  <h2>Experience</h2>
+  <p class="lead">A white dot that inverts whatever it passes over. On a link or button it swells into a lens, so the text underneath flips colour.</p>
+  <div class="row"><a class="btn" href="#" data-hover>View my work</a><a class="link" href="#" data-hover>Skip intro</a><div class="card" data-hover>Project card</div></div>
+  <p class="pick">Scroll for the next option ↓</p>
+</section>
+
+<section data-style="comet">
+  <p class="tag">Option 2 · Comet</p>
+  <h2>Skills</h2>
+  <p class="lead">A glowing blue star with a short fading tail, like a comet crossing space. On a link a thin ring opens around it with a label.</p>
+  <div class="row"><a class="btn" href="#" data-hover data-label="OPEN">View my work</a><a class="link" href="#" data-hover data-label="GO">Skip intro</a><div class="card" data-hover data-label="VIEW">Project card</div></div>
+  <p class="pick">Scroll for the next option ↓</p>
+</section>
+
+<section data-style="orbit">
+  <p class="tag">Option 3 · Orbit</p>
+  <h2>Projects</h2>
+  <p class="lead">A red dot with a ring and a tiny moon orbiting it. On a link or card the ring wraps around the element itself, like a frame locking on.</p>
+  <div class="row"><a class="btn" href="#" data-hover>View my work</a><a class="link" href="#" data-hover>Skip intro</a><div class="card" data-hover>Project card</div></div>
+  <p class="pick">Scroll for the next option ↓</p>
+</section>
+
+<section data-style="spot">
+  <p class="tag">Option 4 · Spotlight</p>
+  <h2>Contact</h2>
+  <p class="lead">A soft light follows you and lights up the space around it, with a small crisp dot at the centre. Over a link the light warms to red and the dot shows an arrow.</p>
+  <div class="row"><a class="btn" href="#" data-hover>View my work</a><a class="link" href="#" data-hover>Skip intro</a><div class="card" data-hover>Project card</div></div>
+  <p class="pick">That's all four. Tell me which one you like.</p>
+</section>
+
+<div class="lens"></div>
+<canvas class="trail"></canvas>
+<div class="comet-ring"></div>
+<div class="orbit-frame"><div class="orbit-spin"><span class="moon"></span></div></div>
+<div class="orbit-dot"></div>
+<div class="glow"></div>
+<div class="spot-dot"><span>↗</span></div>
+
+<script>
+  const $ = (s) => document.querySelector(s);
+  const lens = $('.lens'), ring = $('.comet-ring'), frame = $('.orbit-frame'), odot = $('.orbit-dot'), glow = $('.glow'), sdot = $('.spot-dot');
+  const canvas = $('canvas.trail'), ctx = canvas.getContext('2d');
+  const all = [lens, canvas, ring, frame, odot, glow, sdot];
+  let mx = innerWidth / 2, my = innerHeight / 2, style = 'lens', hover = null;
+  const lag = { x: mx, y: my }, lag2 = { x: mx, y: my }, trail = [];
+  const fit = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+  fit(); addEventListener('resize', fit);
+
+  addEventListener('pointermove', (e) => {
+    mx = e.clientX; my = e.clientY;
+    const el = document.elementFromPoint(mx, my);
+    style = el?.closest('section')?.dataset.style ?? style;
+    hover = el?.closest('[data-hover]') ?? null;
+  });
+
+  const show = (els) => all.forEach((el) => (el.style.display = els.includes(el) ? '' : 'none'));
+  const place = (el, x, y) => (el.style.transform = `translate(${x}px, ${y}px)`);
+
+  function frameLoop() {
+    lag.x += (mx - lag.x) * 0.25; lag.y += (my - lag.y) * 0.25;
+    lag2.x += (mx - lag2.x) * 0.12; lag2.y += (my - lag2.y) * 0.12;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (style === 'lens') {
+      show([lens]);
+      place(lens, lag.x, lag.y);
+      lens.classList.toggle('big', !!hover);
+    }
+
+    if (style === 'comet') {
+      show([canvas, ring]);
+      trail.push({ x: lag.x, y: lag.y }); if (trail.length > 22) trail.shift();
+      trail.forEach((p, i) => {
+        const t = i / trail.length;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1 + t * 4, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(143, 182, 255, ${t * 0.55})`; ctx.fill();
+      });
+      ctx.beginPath(); ctx.arc(lag.x, lag.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#eaf2ff'; ctx.shadowColor = '#8fb6ff'; ctx.shadowBlur = 18; ctx.fill(); ctx.shadowBlur = 0;
+      place(ring, lag2.x, lag2.y);
+      ring.classList.toggle('on', !!hover);
+      ring.textContent = hover?.dataset.label ?? '';
+    }
+
+    if (style === 'orbit') {
+      show([frame, odot]);
+      place(odot, mx, my);
+      if (hover) {
+        const r = hover.getBoundingClientRect(), pad = 8;
+        frame.classList.add('locked');
+        frame.style.width = r.width + pad * 2 + 'px'; frame.style.height = r.height + pad * 2 + 'px';
+        frame.style.borderRadius = getComputedStyle(hover).borderRadius === '0px' ? '10px' : '999px';
+        lag2.x += (r.left - pad - lag2.x) * 0.2; lag2.y += (r.top - pad - lag2.y) * 0.2;
+        place(frame, lag2.x, lag2.y);
+      } else {
+        frame.classList.remove('locked');
+        frame.style.width = frame.style.height = '40px'; frame.style.borderRadius = '50%';
+        place(frame, lag2.x - 20, lag2.y - 20);
+        if (Math.abs(lag2.x - mx) > 200) { lag2.x = mx; lag2.y = my; }
+      }
+    }
+
+    if (style === 'spot') {
+      show([glow, sdot]);
+      place(glow, lag2.x, lag2.y); place(sdot, lag.x, lag.y);
+      glow.classList.toggle('hot', !!hover); sdot.classList.toggle('big', !!hover);
+    }
+    requestAnimationFrame(frameLoop);
+  }
+  requestAnimationFrame(frameLoop);
+</script>
+</body>
+</html>
