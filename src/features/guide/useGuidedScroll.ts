@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useStory } from '@/features/story/StoryContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { nextStop, STOPS, travelSeconds } from './stops';
+import { journey, nextStop, STOPS } from './stops';
 
 /** A pause this long between wheel events means a new gesture, not trackpad momentum. */
 const GESTURE_GAP = 220;
@@ -9,8 +9,6 @@ const GESTURE_GAP = 220;
 const KEEP_GOING_AFTER = 900;
 /** Swipe distance that counts as a step on touch screens. */
 const SWIPE = 40;
-
-const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 const DOWN_KEYS = new Set(['ArrowDown', 'PageDown', ' ']);
 const UP_KEYS = new Set(['ArrowUp', 'PageUp']);
@@ -42,8 +40,7 @@ export function useGuidedScroll() {
       if (target === null) return;
       const from = store.getProgress();
       scrollToProgress(target, {
-        duration: travelSeconds(from, target),
-        easing: easeInOutCubic,
+        ...journey(from, target),
         lock: true,
         onComplete: () => (arrivedAt = performance.now()),
       });

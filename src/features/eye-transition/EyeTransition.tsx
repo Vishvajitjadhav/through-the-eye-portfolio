@@ -8,13 +8,44 @@ import styles from './EyeTransition.module.css';
 
 /** Final zoom: deep enough that the iris covers the whole screen. */
 const ZOOM = 90;
-const ZOOM_DURATION = 3.4;
+/**
+ * The camera's depth runs 0 to 1 and the zoom is ZOOM ** depth, so every stretch of depth
+ * feels like the same speed of travel (a linear scale would crawl, then lurch at the end).
+ * The dive has three beats, each easing in and out so you feel it arrive:
+ */
+const BEATS = {
+  /** The face comes forward and the eye drifts to the centre. */
+  face: { depth: 0.2, at: 0, duration: 1.6 },
+  /** Closing in on the eye until it fills most of the view. */
+  eye: { depth: 0.66, at: 1.6, duration: 1.7 },
+  /** Into the iris until it covers the screen. */
+  iris: { depth: 1, at: 3.3, duration: 1.2 },
+} as const;
+type Beat = (typeof BEATS)[keyof typeof BEATS];
+
+/**
+ * Tween settings that zoom from one depth to the next. The ease is bent so the scale grows
+ * geometrically (ZOOM ** depth) while depth itself follows `ease`.
+ */
+function beat({ depth, duration }: Beat, fromDepth: number, ease: string): gsap.TweenVars {
+  const from = ZOOM ** fromDepth;
+  const to = ZOOM ** depth;
+  const curve = gsap.parseEase(ease);
+  return {
+    scale: to,
+    duration,
+    ease: (t: number) => (from * (to / from) ** curve(t) - from) / (to - from),
+  };
+}
+
 /** When the drawn iris fades in over the real one. */
-const DETAIL_AT = 1.9;
+const DETAIL_AT = 2.7;
 /** When the photo is hidden: the iris already fills the screen. */
-const PHOTO_OUT = 3.25;
-/** When the pupil starts to open onto space. */
-const PUPIL_AT = 3.2;
+const PHOTO_OUT = 4.3;
+/** When the pupil starts to open: a black hole that swallows the screen. */
+const PUPIL_AT = 4.25;
+/** How long the pupil takes to swallow the screen before space shows through the dark. */
+const SWALLOW = 1.3;
 /**
  * The drawn eye is painted once at this iris radius (px) and then only moved and scaled on the
  * GPU. Repainting its gradients every frame at full-screen size was what made the dive stutter.
@@ -22,17 +53,19 @@ const PUPIL_AT = 3.2;
 const NOMINAL_IRIS = 480;
 const OVERLAY_SIZE = NOMINAL_IRIS * 2 * 2.4;
 /** How far the iris keeps growing while the pupil opens, so the pupil swallows the screen. */
-const PUPIL_GROWTH = 6;
+const PUPIL_GROWTH = 7;
 
 /**
- * Scroll dives into the eye. The name, text and cards glide up and away while the portrait
- * moves in one steady dolly toward the eye. As the iris grows, a drawn iris (fibres, the dark
- * limbal ring, fine veins in the eye white) locks onto the real one every frame and sharpens
- * it. The zoom carries on until the iris fills the screen, then the pupil opens onto space.
+ * Scroll dives into the eye in beats. The name, text and cards glide away while the face comes
+ * forward; the camera closes in on the eye, then into the iris, where a drawn iris (fibres, the
+ * dark limbal ring, fine veins in the eye white) locks onto the real one and sharpens it. Then
+ * the pupil opens like a black hole: a ring of light circles its edge, the dark swallows the
+ * screen, and space appears out of the dark.
  */
 export function EyeTransition() {
   const eyeRef = useRef<HTMLDivElement>(null);
   const pupilRef = useRef<HTMLDivElement>(null);
+  const horizonRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
     const mm = gsap.matchMedia();
@@ -101,44 +134,46 @@ export function EyeTransition() {
         .fromTo(
           backdrop,
           { backgroundColor: '#f5efe3' },
-          { backgroundColor: '#07090f', duration: 2.2, ease: 'power1.in' },
+          { backgroundColor: '#07090f', duration: 2.8, ease: 'power1.in' },
           0,
         )
         .fromTo(card, { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.6 }, 0.6)
-        // One steady dolly: the eye eases to the centre while the zoom builds smoothly around it.
+        // The eye eases to the centre while the face comes forward, and stays there.
         .fromTo(
           zoom,
-          { x: 0, y: 0 },
+          { x: 0, y: 0, transformOrigin: origin },
           {
             x: () => innerWidth / 2 - eye().x,
             y: () => innerHeight / 2 - eye().y,
-            duration: 2.4,
+            transformOrigin: origin,
+            duration: 2.6,
             ease: 'sine.inOut',
           },
           0,
         )
-        .fromTo(
-          zoom,
-          { scale: 1, transformOrigin: origin },
-          { scale: ZOOM, transformOrigin: origin, duration: ZOOM_DURATION, ease: 'power3.in' },
-          0,
-        )
-        .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.9 }, DETAIL_AT)
-        .fromTo(motion, { turn: 0 }, { turn: 40, duration: 2.6 }, DETAIL_AT)
-        .fromTo([zoom, backdrop], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.2 }, PHOTO_OUT)
-        .fromTo(
-          pupilRef.current,
-          { autoAlpha: 1 },
-          { autoAlpha: 0, duration: 0.5 },
-          PUPIL_AT + 0.15,
-        )
+        .fromTo(zoom, { scale: 1 }, beat(BEATS.face, 0, 'power2.inOut'), BEATS.face.at)
+        .to(zoom, beat(BEATS.eye, BEATS.face.depth, 'sine.inOut'), BEATS.eye.at)
+        .to(zoom, beat(BEATS.iris, BEATS.eye.depth, 'sine.in'), BEATS.iris.at)
+        .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, DETAIL_AT)
+        .fromTo(motion, { turn: 0 }, { turn: 30, duration: PUPIL_AT - DETAIL_AT }, DETAIL_AT)
+        .fromTo([zoom, backdrop], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.15 }, PHOTO_OUT)
+        // The black hole: a ring of light wakes at the pupil's edge and spins up as the dark
+        // grows over the whole screen. Only once the screen is dark does space show through.
+        .fromTo(horizonRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, PUPIL_AT)
+        .to(motion, { turn: 220, duration: SWALLOW + 0.4, ease: 'power2.in' }, PUPIL_AT)
         .fromTo(
           motion,
           { grow: 1 },
-          { grow: PUPIL_GROWTH, duration: 1.4, ease: 'power2.in' },
+          { grow: PUPIL_GROWTH, duration: SWALLOW, ease: 'power2.in' },
           PUPIL_AT,
         )
-        .to(overlay, { autoAlpha: 0, duration: 0.25 }, PUPIL_AT + 1.3);
+        .fromTo(
+          pupilRef.current,
+          { autoAlpha: 1 },
+          { autoAlpha: 0, duration: 0.7, ease: 'power1.in' },
+          PUPIL_AT + SWALLOW - 0.45,
+        )
+        .to(overlay, { autoAlpha: 0, duration: 0.4 }, PUPIL_AT + SWALLOW);
     });
   });
 
@@ -147,6 +182,7 @@ export function EyeTransition() {
       <div className={styles.veins} />
       <div className={styles.iris} />
       <div ref={pupilRef} className={styles.pupil} />
+      <div ref={horizonRef} className={styles.horizon} />
     </div>
   );
 }

@@ -90,3 +90,38 @@
     transparent calc(var(--pupil) + 2px)
   );
 }
+
+/*
+ * The black hole's ring of light, hugging the pupil's edge. One side is brighter (like light
+ * bent around a black hole), so as the eye spins the ring visibly swirls.
+ */
+.horizon {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background:
+    radial-gradient(
+      circle,
+      transparent 0 var(--pupil),
+      rgb(255 248 232) calc(var(--pupil) + 2px),
+      rgb(255 190 110 / 0.85) calc(var(--pupil) + var(--iris) * 0.04),
+      rgb(150 100 255 / 0.3) calc(var(--pupil) + var(--iris) * 0.14),
+      transparent calc(var(--pupil) + var(--iris) * 0.26)
+    ),
+    conic-gradient(
+      from 20deg,
+      rgb(255 236 200 / 0.7),
+      rgb(255 150 70 / 0.15) 25%,
+      transparent 45%,
+      rgb(120 150 255 / 0.12) 70%,
+      rgb(255 236 200 / 0.7)
+    );
+  mask: radial-gradient(
+    circle,
+    transparent var(--pupil),
+    #000 calc(var(--pupil) + 1px),
+    #000 calc(var(--pupil) + var(--iris) * 0.06),
+    transparent calc(var(--pupil) + var(--iris) * 0.3)
+  );
+  mix-blend-mode: screen;
+}
