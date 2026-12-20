@@ -1,6 +1,8 @@
 import { lazy, Suspense, useState } from 'react';
 import { useStory, useStoryValue } from '@/features/story/StoryContext';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
+import { PORTRAIT_QUERY } from './screen';
 import { Starfield } from './Starfield';
 
 const SpaceCanvas = lazy(() => import('./SpaceCanvas'));
@@ -22,12 +24,14 @@ export function Space() {
   const reducedMotion = usePrefersReducedMotion();
   const active = useStoryValue((progress) => progress > ACTIVE_FROM);
   const [webgl] = useState(supportsWebGL);
+  // Objects are laid out for the screen's shape, so turning a phone or tablet rebuilds the scene.
+  const portrait = useMediaQuery(PORTRAIT_QUERY);
 
   if (reducedMotion || !webgl) return <Starfield />;
 
   return (
     <Suspense fallback={<Starfield />}>
-      <SpaceCanvas store={store} active={active} />
+      <SpaceCanvas key={portrait ? 'portrait' : 'landscape'} store={store} active={active} />
     </Suspense>
   );
 }

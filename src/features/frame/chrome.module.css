@@ -54,7 +54,7 @@
 .cue::after {
   content: '';
   width: 1px;
-  height: 18px;
+  height: 1.125rem;
   background: var(--color-accent);
   animation: cue 2s ease-in-out infinite;
 }
@@ -121,8 +121,8 @@
 }
 
 .avatar {
-  width: 30px;
-  height: 30px;
+  width: 1.875rem;
+  height: 1.875rem;
   border-radius: 50%;
   object-fit: cover;
   object-position: 50% 36%;

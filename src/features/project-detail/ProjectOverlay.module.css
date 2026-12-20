@@ -50,7 +50,7 @@
 
 .lidTitle {
   position: absolute;
-  max-width: min(50vmin, 440px);
+  max-width: min(50vmin, 27.5rem);
   text-align: center;
   font-family: var(--font-display);
   font-size: var(--text-2xl);
@@ -78,14 +78,14 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 3.25rem;
+  height: 3.25rem;
   padding: 0;
   border-radius: 50%;
   border: 1px solid rgb(237 232 224 / 0.3);
   background: rgb(14 14 19 / 0.7);
   backdrop-filter: blur(6px);
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1;
   cursor: pointer;
   transition:
@@ -101,7 +101,7 @@
 .article {
   display: grid;
   gap: var(--space-9);
-  width: min(1040px, 100% - 2 * var(--inset-x));
+  width: min(65rem, 100% - 2 * var(--inset-x));
   margin: 0 auto;
   padding: var(--space-10) 0 var(--space-9);
 }
@@ -167,7 +167,7 @@
 }
 
 .stack li {
-  padding: 3px var(--space-3);
+  padding: 0.1875rem var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-line);
   font-family: var(--font-mono);
@@ -190,12 +190,12 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
   border: 1px solid var(--color-accent);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 0.6875rem;
   color: var(--color-accent-text);
 }
 
@@ -227,8 +227,8 @@
   position: absolute;
   left: 0;
   top: 0.6em;
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: var(--color-accent);
   box-shadow: 0 0 8px var(--color-accent);
@@ -280,11 +280,11 @@
   grid-row: 1 / span 2;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 4rem;
+  height: 4rem;
   border-radius: 50%;
   border: 1px solid var(--color-accent);
-  font-size: 22px;
+  font-size: 1.375rem;
   transition:
     background-color var(--dur-base),
     transform var(--dur-base) var(--ease-cinematic);

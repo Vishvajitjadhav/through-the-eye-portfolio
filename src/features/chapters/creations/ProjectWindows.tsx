@@ -14,6 +14,7 @@ import { projects } from '@/content/projects';
 import { pointer } from '@/features/cursor/pointer';
 import { readingU } from '@/features/space/flightPlan';
 import { placeOnPath } from '@/features/space/pathFrame';
+import { isPortrait, sideRoom } from '@/features/space/screen';
 import { chapterIndexOf, isNearScene, sceneProgress, SCENES } from '@/features/story/storyboard';
 import type { StoryStore } from '@/features/story/storyStore';
 import type { Project } from '@/types/content';
@@ -34,6 +35,17 @@ const SLOTS = [
   [10.5, -12, -6],
   [21, -10.5, -10],
 ] as const;
+
+/** Portrait screens: two columns of smaller windows below the project list. */
+const PORTRAIT_SLOTS = [
+  [-2.9, -8.5, 0],
+  [2.9, -8.5, -1],
+  [-2.9, -13.5, -2],
+  [2.9, -13.5, -3],
+  [-2.9, -18.5, -4],
+  [2.9, -18.5, -5],
+] as const;
+const PORTRAIT_SCALE = 0.6;
 
 /** Draws a browser-style window: title bar with traffic lights and address, then the screenshot. */
 function drawWindow(canvas: HTMLCanvasElement, project: Project, image?: HTMLImageElement) {
@@ -142,8 +154,12 @@ export function ProjectWindows({ curve, store }: { curve: CatmullRomCurve3; stor
   const windows = useMemo(() => {
     const centerU = readingU(chapterIndexOf('creations'), 1) + 0.03;
     const viewpoint = placeOnPath(curve, readingU(chapterIndexOf('creations'), 0.5), 0, 0);
+    const portrait = isPortrait();
+    const slots = portrait ? PORTRAIT_SLOTS : SLOTS;
+    const room = portrait ? 1 : sideRoom();
     return projects.map((project, i) => {
-      const [right, up, ahead] = SLOTS[i % SLOTS.length]!;
+      const [side, up, ahead] = slots[i % slots.length]!;
+      const right = side * room;
       const canvas = document.createElement('canvas');
       canvas.width = TEX_W;
       canvas.height = TEX_H;
@@ -155,6 +171,7 @@ export function ProjectWindows({ curve, store }: { curve: CatmullRomCurve3; stor
         canvas,
         texture,
         position: placeOnPath(curve, centerU, right, up, ahead),
+        scale: portrait ? PORTRAIT_SCALE : room,
         viewpoint,
         phase: i * 1.7,
         // Slightly dimmed so bright screenshots don't trip the bloom and turn into a white glow.
@@ -273,6 +290,7 @@ export function ProjectWindows({ curve, store }: { curve: CatmullRomCurve3; stor
           key={win.project.slug}
           ref={(node) => void (facingRefs.current[i] = node)}
           position={win.position}
+          scale={win.scale}
         >
           <mesh ref={(node) => void (meshRefs.current[i] = node)} material={win.material}>
             <planeGeometry args={[WIDTH, HEIGHT]} />

@@ -7,6 +7,11 @@
 }
 
 html {
+  /*
+   * Everything is sized in rem. Up to a 1920px-wide screen that is the usual 16px; beyond it the
+   * whole interface grows with the screen (to 1.6x on 4K), so text never looks lost on a big monitor.
+   */
+  font-size: clamp(16px, calc(16px + (100vw - 1920px) * 0.0078), 26px);
   color-scheme: dark;
   -webkit-text-size-adjust: 100%;
   scrollbar-width: none;

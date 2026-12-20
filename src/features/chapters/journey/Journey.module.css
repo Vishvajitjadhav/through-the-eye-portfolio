@@ -1,20 +1,29 @@
+/*
+ * Two columns sharing one grid: the heading sits beside the timeline, and the role list sits
+ * beside the story of the selected role, so everything fits on a laptop screen.
+ */
 .journey {
-  top: calc(var(--frame-bar) + var(--space-6));
-  width: min(1160px, calc(100vw - var(--inset-x) * 2));
+  top: calc(var(--frame-bar) + var(--space-5));
+  display: grid;
+  grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.3fr);
+  column-gap: var(--space-6);
+  row-gap: var(--space-4);
+  align-items: end;
+  width: min(80rem, calc(100vw - var(--inset-x) * 2));
 }
 
 /* The time line: every role placed by its real dates, from the first internship to now. */
 .line {
   position: relative;
-  height: 60px;
-  margin-top: var(--space-3);
+  height: 3.75rem;
+  margin-bottom: var(--space-4);
 }
 
 .axis {
   position: absolute;
   left: 0;
   right: 0;
-  top: 34px;
+  top: 2.125rem;
   height: 1px;
   background: var(--color-line);
 }
@@ -22,7 +31,7 @@
 .year,
 .now {
   position: absolute;
-  top: 46px;
+  top: 2.875rem;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.16em;
@@ -36,8 +45,8 @@
 
 .span {
   position: absolute;
-  top: 29px;
-  height: 11px;
+  top: 1.8125rem;
+  height: 0.6875rem;
   border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-accent) 18%, transparent);
@@ -57,8 +66,8 @@
   position: absolute;
   right: -5px;
   top: 50%;
-  width: 9px;
-  height: 9px;
+  width: 0.5625rem;
+  height: 0.5625rem;
   translate: 0 -50%;
   border-radius: 50%;
   background: #3ddc84;
@@ -66,10 +75,13 @@
   animation: live 2s ease-out infinite;
 }
 
+/* Only the selected role is named on the line: short roles sit close together and their names
+   would collide. The list below names every role. */
 .spanLabel {
   position: absolute;
   left: 0;
-  bottom: 16px;
+  bottom: 1rem;
+  opacity: 0;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.12em;
@@ -80,17 +92,16 @@
 }
 
 .span[data-active] .spanLabel {
+  opacity: 1;
   color: var(--color-text);
 }
 
 .body {
-  display: grid;
-  grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.3fr);
-  gap: var(--space-6);
-  margin-top: var(--space-5);
+  display: contents;
 }
 
 .roles {
+  align-self: start;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -155,14 +166,15 @@
   background: rgb(61 220 132 / 0.12);
   color: #3ddc84;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 0.625rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 /* The story of the selected role: an opaque glass panel, so it stays readable over space. */
 .detail {
-  padding: var(--space-5) var(--space-6);
+  align-self: start;
+  padding: clamp(1rem, 2.6vh, 1.75rem) clamp(1.125rem, 2vw, 2rem);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-soft);
   background: rgb(8 13 26 / 0.82);
@@ -195,8 +207,8 @@
 .outcomes {
   margin: var(--space-3) 0 var(--space-4);
   padding-left: var(--space-4);
-  font-size: var(--text-base);
-  line-height: 1.55;
+  font-size: clamp(0.85rem, 1.9vh, 1.0625rem);
+  line-height: 1.5;
   color: rgb(238 242 248 / 0.86);
 }
 
@@ -224,10 +236,11 @@
 @media (max-width: 760px) {
   .journey {
     width: auto;
+    grid-template-columns: 1fr;
   }
 
-  .body {
-    grid-template-columns: 1fr;
+  .line {
+    margin-bottom: 0;
   }
 
   .roles {

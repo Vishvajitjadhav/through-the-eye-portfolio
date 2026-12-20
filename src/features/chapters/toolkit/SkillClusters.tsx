@@ -14,6 +14,7 @@ import { skillMark, type SkillMark } from '@/content/skillLogos';
 import { skillGroups } from '@/content/skills';
 import { chapterAnchor } from '@/features/space/flightPlan';
 import { placeOnPath } from '@/features/space/pathFrame';
+import { isPortrait, sideRoom } from '@/features/space/screen';
 import { createRandom } from '@/features/space/random';
 import { chapterIndexOf, isNearScene, SCENES } from '@/features/story/storyboard';
 import type { StoryStore } from '@/features/story/storyStore';
@@ -87,13 +88,17 @@ function buildClusters(curve: CatmullRomCurve3): Cluster[] {
   const random = createRandom(5);
   const startU = chapterAnchor(chapterIndexOf('toolkit')) + 0.012;
 
+  const portrait = isPortrait();
+
   return skillGroups.map((group, i) => {
-    const right = 12 + (i % 2) * 8;
-    const up = 5 - (i % 3) * 5;
+    // Wide screens: beside the text, on the right. Portrait: below the text, alternating sides.
+    const right = portrait ? (i % 2 ? 3.4 : -3.4) : (12 + (i % 2) * 8) * sideRoom();
+    const up = portrait ? -9.5 - (i % 3) * 2 : 5 - (i % 3) * 5;
+    const spread = portrait ? 0.65 : 1;
     const count = group.skills.length;
     const tiles = group.skills.map((skill, j) => {
       const angle = (j / count) * Math.PI * 2 + random() * 0.4;
-      const radius = 1.6 + Math.sqrt(count) * 0.55 + random() * 0.8;
+      const radius = (1.6 + Math.sqrt(count) * 0.55 + random() * 0.8) * spread;
       const canvas = document.createElement('canvas');
       canvas.width = canvas.height = TILE_PX;
       const mark = skillMark(skill);
@@ -130,6 +135,7 @@ function buildClusters(curve: CatmullRomCurve3): Cluster[] {
 /** Skill logos floating in space, one cluster per discipline, passed one by one as you scroll. */
 export function SkillClusters({ curve, store }: { curve: CatmullRomCurve3; store: StoryStore }) {
   const clusters = useMemo(() => buildClusters(curve), [curve]);
+  const tileSize = useMemo(() => TILE_SIZE * (isPortrait() ? 0.75 : 1), []);
   const rootRef = useRef<Group>(null);
   const spriteRefs = useRef<(Sprite | null)[][]>(clusters.map(() => []));
   const glow = useRef(clusters.map(() => 1));
@@ -178,7 +184,7 @@ export function SkillClusters({ curve, store }: { curve: CatmullRomCurve3; store
           tile.offset.y + Math.sin(time * 0.6 + tile.phase) * 0.28,
           tile.offset.z,
         );
-        sprite.scale.setScalar(TILE_SIZE * Math.min(level, 1.18));
+        sprite.scale.setScalar(tileSize * Math.min(level, 1.18));
         // Tiles fade as the camera brushes past them, so none fills the screen.
         const distance = sprite.getWorldPosition(worldPosition).distanceTo(camera.position);
         tile.material.opacity = Math.min(level, 1) * MathUtils.smoothstep(distance, 5, 11);

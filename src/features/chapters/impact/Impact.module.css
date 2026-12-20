@@ -16,7 +16,7 @@
 .value {
   display: grid;
   place-items: center;
-  width: clamp(84px, 9vw, 120px);
+  width: clamp(5.25rem, 9vw, 7.5rem);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 1px solid var(--color-accent);

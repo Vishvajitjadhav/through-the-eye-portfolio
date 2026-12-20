@@ -1,5 +1,5 @@
 .contact {
-  width: min(620px, 46vw);
+  width: min(38.75rem, 46vw);
 }
 
 .emailRow {
@@ -88,8 +88,8 @@
 }
 
 .dot {
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 50%;
   background: #3ddc84;
   box-shadow: 0 0 10px #3ddc84;
@@ -138,7 +138,7 @@
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-frame) + 3);
-  padding: 8px;
+  padding: 0.5rem;
   visibility: hidden;
   background: var(--color-cream);
   color: var(--color-cream);
@@ -172,7 +172,7 @@
   position: absolute;
   bottom: 0;
   left: 50%;
-  height: 103%;
+  height: min(103%, 108vw);
   max-width: none;
   translate: -50% 0;
 }
@@ -186,8 +186,8 @@
 
 .endCopy {
   position: absolute;
-  left: 40px;
-  bottom: 40px;
+  left: 2.5rem;
+  bottom: 2.5rem;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -195,7 +195,7 @@
 
 .thanks {
   font-family: var(--font-display);
-  font-size: clamp(26px, 2.8vw, 42px);
+  font-size: clamp(1.625rem, 2.8vw, 2.625rem);
   font-weight: 600;
   line-height: 1.1;
 }
@@ -210,12 +210,12 @@
   align-items: center;
   align-self: flex-start;
   gap: var(--space-4);
-  padding: 8px 8px 8px 24px;
+  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
   border: 0;
   border-radius: var(--radius-pill);
   background: var(--color-cream);
   color: var(--color-ink);
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition: background var(--dur-base);
@@ -224,8 +224,8 @@
 .again i {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   background: var(--color-red);
   color: #fff;
@@ -239,8 +239,8 @@
 
 .credit {
   position: absolute;
-  right: 40px;
-  bottom: 44px;
+  right: 2.5rem;
+  bottom: 2.75rem;
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   letter-spacing: 0.18em;
@@ -255,7 +255,7 @@
 
   .endName {
     top: 15%;
-    font-size: 19vw;
+    font-size: 16vw;
   }
 
   .endPortrait {
@@ -263,14 +263,14 @@
   }
 
   .endCopy {
-    left: 24px;
-    right: 24px;
-    bottom: 64px;
+    left: 1.5rem;
+    right: 1.5rem;
+    bottom: 4rem;
   }
 
   .credit {
-    left: 24px;
+    left: 1.5rem;
     right: auto;
-    bottom: 24px;
+    bottom: 1.5rem;
   }
 }

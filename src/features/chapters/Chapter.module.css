@@ -1,9 +1,9 @@
 .chapter {
   position: absolute;
   left: var(--inset-x);
-  top: calc(var(--frame-bar) + var(--space-8));
+  top: calc(var(--frame-bar) + clamp(1.25rem, 5vh, 4rem));
   z-index: calc(var(--z-scene) + 3);
-  width: min(560px, 42vw);
+  width: min(35rem, 42vw);
   visibility: hidden;
   text-shadow: 0 1px 24px rgb(7 7 10 / 0.8);
 }
@@ -67,5 +67,14 @@
     left: var(--inset-x);
     right: var(--inset-x);
     width: auto;
+  }
+}
+
+/* Upright tablets: the text uses the full width, with the 3D scene arranged below it. */
+@media (max-aspect-ratio: 9/10) and (min-width: 761px) {
+  .chapter {
+    right: var(--inset-x);
+    width: auto;
+    max-width: 46rem;
   }
 }

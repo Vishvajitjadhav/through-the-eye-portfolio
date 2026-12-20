@@ -17,6 +17,7 @@ import { isNearScene, SCENES } from '@/features/story/storyboard';
 import type { StoryStore } from '@/features/story/storyStore';
 import { chapterAnchor } from './flightPlan';
 import { placeOnPath } from './pathFrame';
+import { isPortrait } from './screen';
 
 const RADIUS = 7;
 const RING_INNER = RADIUS * 1.35;
@@ -72,7 +73,13 @@ function orbitLine(radius: number): LineLoop {
 
 /** A ringed gas giant beside the Experience chapter, with two moons on visible orbits. */
 export function RingedWorld({ curve, store }: { curve: CatmullRomCurve3; store: StoryStore }) {
-  const position = useMemo(() => placeOnPath(curve, chapterAnchor(3) + 0.09, 38, 17), [curve]);
+  const position = useMemo(
+    () =>
+      isPortrait()
+        ? placeOnPath(curve, chapterAnchor(3) + 0.09, 8, -26)
+        : placeOnPath(curve, chapterAnchor(3) + 0.09, 38, 17),
+    [curve],
+  );
   const materials = useMemo(
     () => ({
       surface: createPlanetSurface(LOOK, 7.3),

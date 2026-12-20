@@ -18,6 +18,7 @@ import type { StoryStore } from '@/features/story/storyStore';
 import { chapterAnchor } from './flightPlan';
 import { placeOnPath } from './pathFrame';
 import { createPlanetHalo } from './planetMaterial';
+import { isPortrait } from './screen';
 
 const RADIUS = 12;
 /** Size of the painted surface maps (equirectangular, so twice as wide as tall). */
@@ -184,7 +185,16 @@ function createMap(): WebGLRenderTarget {
  */
 export function Earth({ curve, store }: { curve: CatmullRomCurve3; store: StoryStore }) {
   const gl = useThree((state) => state.gl);
-  const position = useMemo(() => placeOnPath(curve, chapterAnchor(1) + 0.06, 24, -3), [curve]);
+  // Wide screens: beside the text. Portrait: rising from the bottom of the screen like a horizon,
+  // tilted so continents (not the polar ice) face the viewer.
+  const portrait = useMemo(() => isPortrait(), []);
+  const position = useMemo(
+    () =>
+      portrait
+        ? placeOnPath(curve, chapterAnchor(1) + 0.06, 3, -19)
+        : placeOnPath(curve, chapterAnchor(1) + 0.06, 24, -3),
+    [curve, portrait],
+  );
   const maps = useMemo(() => ({ surface: createMap(), masks: createMap() }), []);
   const surface = useMemo(
     () =>
@@ -249,7 +259,11 @@ export function Earth({ curve, store }: { curve: CatmullRomCurve3; store: StoryS
   });
 
   return (
-    <group ref={rootRef} position={position} rotation={[0.41, 0, 0.12]}>
+    <group
+      ref={rootRef}
+      position={position}
+      rotation={portrait ? [-1.15, 0, 0.12] : [0.41, 0, 0.12]}
+    >
       <mesh ref={globeRef} material={surface}>
         <sphereGeometry args={[RADIUS, 96, 64]} />
       </mesh>

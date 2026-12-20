@@ -58,7 +58,7 @@
   --layer-data: #7a0f18;
 
   --inset-x: 7vw;
-  --frame-bar: max(48px, 9vh);
+  --frame-bar: clamp(40px, 7vh, 84px);
 
   --ease-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -91,6 +91,6 @@
 @media (max-width: 760px) {
   :root {
     --inset-x: 6vw;
-    --frame-bar: max(48px, 7vh);
+    --frame-bar: clamp(44px, 6vh, 60px);
   }
 }

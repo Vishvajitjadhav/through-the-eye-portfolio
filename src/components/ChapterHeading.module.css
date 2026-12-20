@@ -17,7 +17,7 @@
 }
 
 h2.title {
-  font-size: var(--text-3xl);
+  font-size: min(var(--text-3xl), 9.5vh);
 }
 
 .lead {
