@@ -1,6 +1,6 @@
 /*
- * Drawn on top of the real eye in the photo and pinned to it every frame. It adds iris
- * fibres and the fine veins of the eye white; then the pupil grows to open onto space.
+ * Drawn on top of the real eye in the photo and pinned to it every frame: a painted iris,
+ * fine veins in the eye white and a catchlight; then the pupil grows to open onto space.
  */
 .eye {
   /* Painted once at a fixed size (see NOMINAL_IRIS), then moved and scaled by script. */
@@ -18,79 +18,51 @@
   will-change: transform, opacity;
 }
 
-.iris,
 .veins,
 .pupil {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
 }
 
+/* Painted once on canvas by paintIris; centred and reaching a little past the iris edge. */
 .iris {
-  background:
-    /* dark rim around the pupil */
-    radial-gradient(
-      circle,
-      transparent 0 var(--pupil),
-      rgb(10 6 4 / 0.95) calc(var(--pupil) + 1px),
-      transparent calc(var(--pupil) + var(--iris) * 0.08)
-    ),
-    /* limbal ring: the dark edge of the iris */
-    radial-gradient(
-        circle,
-        transparent 0 calc(var(--iris) * 0.8),
-        rgb(22 11 6 / 0.9) calc(var(--iris) * 0.97),
-        transparent var(--iris)
-      ),
-    /* collarette: the lighter ring around the pupil */
-    radial-gradient(
-        circle,
-        transparent 0 calc(var(--iris) * 0.42),
-        rgb(176 116 70 / 0.38) calc(var(--iris) * 0.52),
-        transparent calc(var(--iris) * 0.64)
-      ),
-    /* fibres: two periods that never line up, so the texture looks organic, not machined */
-    repeating-conic-gradient(
-        from 0.7deg,
-        rgb(196 136 84 / 0.16) 0deg 0.35deg,
-        transparent 0.35deg 3.7deg
-      ),
-    repeating-conic-gradient(
-      rgb(150 95 55 / 0.3) 0deg 0.4deg,
-      rgb(28 14 7 / 0.55) 0.4deg 1.3deg,
-      rgb(118 70 40 / 0.35) 1.3deg 1.7deg,
-      rgb(60 32 18 / 0.45) 1.7deg 2.3deg
-    ),
-    radial-gradient(circle, #2a160c 0, #5a3420 calc(var(--iris) * 0.55), #1c0e07 var(--iris));
-  mask: radial-gradient(
-    circle,
-    transparent var(--pupil),
-    #000 calc(var(--pupil) + 1px),
-    #000 calc(var(--iris) * 0.98),
-    transparent calc(var(--iris) * 1.04)
-  );
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--iris) * 2.2);
+  height: calc(var(--iris) * 2.2);
+  translate: -50% -50%;
 }
 
-.veins {
-  background:
-    repeating-conic-gradient(from 4deg, rgb(150 38 38 / 0.32) 0 0.22deg, transparent 0.22deg 9deg),
-    repeating-conic-gradient(from 1deg, rgb(120 30 30 / 0.22) 0 0.15deg, transparent 0.15deg 13deg);
-  mask: radial-gradient(
-    circle,
-    transparent calc(var(--iris) * 1.02),
-    #000 calc(var(--iris) * 1.2),
-    transparent calc(var(--iris) * 2.3)
-  );
-}
-
-/* The pupil itself: deep black until it opens onto space */
+/* The pupil itself: deep black with a soft edge, until it opens onto space */
 .pupil {
   background: radial-gradient(
     circle,
-    #050403 0 calc(var(--pupil) - 2px),
-    transparent calc(var(--pupil) + 2px)
+    #040302 0 calc(var(--pupil) - 3px),
+    rgb(4 3 2 / 0.6) var(--pupil),
+    transparent calc(var(--pupil) + 4px)
   );
 }
 
+/* The catchlight: a window's reflection on the cornea, which sells the eye as wet and round. */
+.glint {
+  position: absolute;
+  left: calc(50% + var(--iris) * 0.12);
+  top: calc(50% - var(--iris) * 0.46);
+  width: calc(var(--iris) * 0.26);
+  height: calc(var(--iris) * 0.2);
+  border-radius: 38% 42% 36% 40%;
+  background: radial-gradient(
+    ellipse at 40% 40%,
+    rgb(255 255 255 / 0.7),
+    rgb(255 250 240 / 0.45) 45%,
+    transparent 72%
+  );
+  filter: blur(6px);
+  rotate: -12deg;
+}
 /*
  * The black hole's ring of light, hugging the pupil's edge. One side is brighter (like light
  * bent around a black hole), so as the eye spins the ring visibly swirls.

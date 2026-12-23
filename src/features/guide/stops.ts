@@ -28,38 +28,56 @@ export function nextStop(progress: number, direction: 1 | -1): number | null {
   return STOPS.findLast((stop) => stop < progress - EPSILON) ?? null;
 }
 
+/** The stop closest to `progress`. */
+export function nearestStop(progress: number): number {
+  return STOPS.reduce((best, stop) =>
+    Math.abs(stop - progress) < Math.abs(best - progress) ? stop : best,
+  );
+}
+
 /** Seconds to travel between two points that are not part of the eye dive. */
 export function travelSeconds(from: number, to: number): number {
   return Math.min(5, Math.max(1.6, 1.2 + Math.abs(to - from) * 14));
 }
 
 /** Seconds for the whole dive, from the landing into the first chapter. */
-export const DIVE_SECONDS = 9.5;
+export const DIVE_SECONDS = 14;
 /** Flying back out of the eye is a rewind, so it runs quicker than the dive in. */
 const RISE_SPEEDUP = 1.8;
 
+/** Where the eye scene reaches the iris: the face and eye beats come before it. */
+const IRIS_REACHED = SCENES.eye[0] + (SCENES.eye[1] - SCENES.eye[0]) * 0.55;
+
 /**
  * Pacing of the dive: [share of the dive's time, scroll progress]. The eye scene gets most of
- * the time so each beat (face comes forward, the eye fills the view, the pupil swallows the
- * screen) can be seen; the warp and the first chapter's arrival follow at a quicker pace.
+ * the time, split so the iris and the opening pupil get as long as the face and eye before
+ * them; the warp and the first chapter's arrival follow at a quicker pace.
  */
 const DIVE_PATH: readonly (readonly [number, number])[] = [
   [0, 0],
-  [0.72, SCENES.eye[1]],
+  [0.36, IRIS_REACHED],
+  [0.74, SCENES.eye[1]],
   [0.9, SCENES.warp[1]],
   [1, STOPS[1]!],
 ];
 
 function lerpPath(x: number, from: 0 | 1, to: 0 | 1): number {
   const clamped = Math.min(Math.max(x, DIVE_PATH[0]![from]), DIVE_PATH.at(-1)![from]);
-  const i = Math.max(1, DIVE_PATH.findIndex((point) => point[from] >= clamped));
+  const i = Math.max(
+    1,
+    DIVE_PATH.findIndex((point) => point[from] >= clamped),
+  );
   const a = DIVE_PATH[i - 1]!;
   const b = DIVE_PATH[i]!;
   const t = b[from] > a[from] ? (clamped - a[from]) / (b[from] - a[from]) : 1;
   return a[to] + (b[to] - a[to]) * t;
 }
 
-const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
+/**
+ * Half linear, half sine: a soft start and landing without a rush in the middle, which is
+ * where the pupil opens.
+ */
+const gentleEase = (t: number) => 0.5 * t + 0.25 * (1 - Math.cos(Math.PI * t));
 
 export interface Journey {
   duration: number;
@@ -68,7 +86,7 @@ export interface Journey {
 }
 
 /** True when a hop travels through the eye dive (anywhere between the landing and chapter one). */
-export function isDive(from: number, to: number): boolean {
+function isDive(from: number, to: number): boolean {
   return Math.max(from, to) <= STOPS[1]! + EPSILON && Math.abs(to - from) > EPSILON;
 }
 
@@ -87,7 +105,7 @@ export function journey(from: number, to: number): Journey {
   return {
     duration: Math.max(1.6, seconds),
     easing: (t) => {
-      const progress = lerpPath(sFrom + (sTo - sFrom) * easeInOutSine(t), 0, 1);
+      const progress = lerpPath(sFrom + (sTo - sFrom) * gentleEase(t), 0, 1);
       return (progress - from) / (to - from);
     },
   };

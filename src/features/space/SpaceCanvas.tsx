@@ -17,6 +17,7 @@ import { Earth } from './Earth';
 import { Effects } from './Effects';
 import { FLIGHT_PATH } from './flightPlan';
 import { Galaxy } from './Galaxy';
+import { MarsSystem } from './MarsSystem';
 import { Nebula } from './Nebula';
 import { Precompile } from './Precompile';
 import { RingedWorld } from './RingedWorld';
@@ -95,6 +96,7 @@ export default function SpaceCanvas({ store, active }: SpaceCanvasProps) {
       <JourneyStations curve={curve} store={store} />
       <ProjectWindows curve={curve} store={store} />
       <ImpactBloom curve={curve} store={store} />
+      <MarsSystem curve={curve} store={store} />
       <Dust count={detail.dust} frameRef={frameRef} />
       <Effects frameRef={frameRef} />
       <Precompile />

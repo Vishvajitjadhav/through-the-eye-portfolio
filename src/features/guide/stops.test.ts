@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SCENES } from '@/features/story/storyboard';
-import { DIVE_SECONDS, journey, nextStop, STOPS, travelSeconds } from './stops';
+import { DIVE_SECONDS, journey, nearestStop, nextStop, STOPS, travelSeconds } from './stops';
 
 describe('guided scroll stops', () => {
   it('are in order, from the landing to the end card', () => {
@@ -15,6 +15,12 @@ describe('guided scroll stops', () => {
     expect(nextStop(STOPS[2]!, -1)).toBe(STOPS[1]);
     expect(nextStop(0, -1)).toBeNull();
     expect(nextStop(1, 1)).toBeNull();
+  });
+
+  it('finds the closest stop to settle onto', () => {
+    expect(nearestStop(STOPS[1]! - 0.01)).toBe(STOPS[1]);
+    expect(nearestStop(STOPS[1]! + 0.01)).toBe(STOPS[1]);
+    expect(nearestStop(0.001)).toBe(0);
   });
 
   it('gives the long eye dive more time than a hop between roles', () => {

@@ -1,14 +1,13 @@
 import { useEffect } from 'react';
 import { useStory } from '@/features/story/StoryContext';
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion';
-import { journey, nextStop, STOPS } from './stops';
+import { journey, nearestStop, nextStop, STOPS } from './stops';
 
-/** A pause this long between wheel events means a new gesture, not trackpad momentum. */
-const GESTURE_GAP = 220;
-/** After arriving, a scroll that keeps going this long is a deliberate next step. */
-const KEEP_GOING_AFTER = 900;
-/** Swipe distance that counts as a step on touch screens. */
-const SWIPE = 40;
+/** How long the scroll must rest before it settles onto a nearby stop. */
+const SETTLE_AFTER = 650;
+/** How close (in progress) to a stop the scroll must rest for it to settle there. */
+const SETTLE_RANGE = 0.018;
+const SETTLE_SECONDS = 1.1;
 
 const DOWN_KEYS = new Set(['ArrowDown', 'PageDown', ' ']);
 const UP_KEYS = new Set(['ArrowUp', 'PageUp']);
@@ -18,10 +17,10 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /**
- * Guided scrolling. Each wheel flick, swipe or key press glides to the next stop (a chapter, or
- * a role in Experience) at a calm pace, and input is ignored until it arrives. However fast you
- * scroll, nothing is skipped and nothing is left half-shown. With reduced motion, the page
- * scrolls normally.
+ * Scrolling through the film. The wheel, trackpad and touch move the story directly: scroll a
+ * little and the camera moves a little, stop and it stops, scroll back and it rewinds. When you
+ * come to rest just short of (or just past) a chapter, it settles gently onto it, so text is never
+ * left half-revealed. Keys glide from one stop to the next. With reduced motion, none of this runs.
  */
 export function useGuidedScroll() {
   const { store, scrollToProgress, isAutoScrolling, isScrollLocked } = useStory();
@@ -29,35 +28,27 @@ export function useGuidedScroll() {
 
   useEffect(() => {
     if (reducedMotion) return;
-    let lastWheel = 0;
-    let arrivedAt = 0;
-    let touchStartY: number | null = null;
-
     const inFilm = () => window.location.pathname === '/';
     const busy = () => isAutoScrolling() || isScrollLocked();
 
-    const go = (target: number | null) => {
+    const go = (target: number | null, seconds?: number) => {
       if (target === null) return;
       const from = store.getProgress();
-      scrollToProgress(target, {
-        ...journey(from, target),
-        lock: true,
-        onComplete: () => (arrivedAt = performance.now()),
-      });
+      const path = journey(from, target);
+      scrollToProgress(target, { ...path, duration: seconds ?? path.duration, lock: true });
     };
-    const step = (direction: 1 | -1) => go(nextStop(store.getProgress(), direction));
 
-    const onWheel = (event: WheelEvent) => {
-      if (!inFilm() || event.ctrlKey) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      const now = performance.now();
-      const newGesture = now - lastWheel > GESTURE_GAP;
-      lastWheel = now;
-      if (busy() || Math.abs(event.deltaY) < 2) return;
-      if (!newGesture && now - arrivedAt < KEEP_GOING_AFTER) return;
-      step(event.deltaY > 0 ? 1 : -1);
-    };
+    let settleTimer = 0;
+    const unsubscribe = store.subscribe(() => {
+      clearTimeout(settleTimer);
+      if (busy() || !inFilm()) return;
+      settleTimer = window.setTimeout(() => {
+        const progress = store.getProgress();
+        const stop = nearestStop(progress);
+        const distance = Math.abs(stop - progress);
+        if (!busy() && distance > 0.001 && distance < SETTLE_RANGE) go(stop, SETTLE_SECONDS);
+      }, SETTLE_AFTER);
+    });
 
     const onKey = (event: KeyboardEvent) => {
       if (!inFilm() || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -71,37 +62,15 @@ export function useGuidedScroll() {
       if (busy()) return;
       if (home) go(STOPS[0]!);
       else if (end) go(STOPS.at(-1)!);
-      else step(down ? 1 : -1);
+      else go(nextStop(store.getProgress(), down ? 1 : -1));
     };
 
-    const onTouchStart = (event: TouchEvent) => {
-      touchStartY = event.touches[0]?.clientY ?? null;
-    };
-    const onTouchMove = (event: TouchEvent) => {
-      if (inFilm()) event.preventDefault();
-    };
-    const onTouchEnd = (event: TouchEvent) => {
-      const endY = event.changedTouches[0]?.clientY;
-      if (!inFilm() || touchStartY === null || endY === undefined) return;
-      const distance = touchStartY - endY;
-      touchStartY = null;
-      if (busy() || Math.abs(distance) < SWIPE) return;
-      step(distance > 0 ? 1 : -1);
-    };
-
-    // Capture phase on window, so these run before the smooth-scroll library sees the input.
-    const options = { capture: true, passive: false } as const;
-    window.addEventListener('wheel', onWheel, options);
-    window.addEventListener('keydown', onKey, options);
-    window.addEventListener('touchstart', onTouchStart, options);
-    window.addEventListener('touchmove', onTouchMove, options);
-    window.addEventListener('touchend', onTouchEnd, options);
+    // Capture phase, so keys are handled before the smooth-scroll library sees them.
+    window.addEventListener('keydown', onKey, { capture: true });
     return () => {
-      window.removeEventListener('wheel', onWheel, options);
-      window.removeEventListener('keydown', onKey, options);
-      window.removeEventListener('touchstart', onTouchStart, options);
-      window.removeEventListener('touchmove', onTouchMove, options);
-      window.removeEventListener('touchend', onTouchEnd, options);
+      unsubscribe();
+      clearTimeout(settleTimer);
+      window.removeEventListener('keydown', onKey, { capture: true });
     };
   }, [store, scrollToProgress, isAutoScrolling, isScrollLocked, reducedMotion]);
 }

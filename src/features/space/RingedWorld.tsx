@@ -1,22 +1,19 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import {
-  BufferGeometry,
   DoubleSide,
-  LineBasicMaterial,
-  LineLoop,
   MeshStandardMaterial,
   ShaderMaterial,
-  Vector3,
   type CatmullRomCurve3,
   type Group,
   type Mesh,
 } from 'three';
-import { createPlanetHalo, createPlanetSurface } from './planetMaterial';
 import { isNearScene, SCENES } from '@/features/story/storyboard';
 import type { StoryStore } from '@/features/story/storyStore';
 import { chapterAnchor } from './flightPlan';
+import { disposeOrbitLine, orbitLine } from './orbitLine';
 import { placeOnPath } from './pathFrame';
+import { createPlanetHalo, createPlanetSurface } from './planetMaterial';
 import { isPortrait } from './screen';
 
 const RADIUS = 7;
@@ -60,17 +57,6 @@ const ringFragment = /* glsl */ `
   }
 `;
 
-function orbitLine(radius: number): LineLoop {
-  const points = Array.from({ length: 160 }, (_, i) => {
-    const angle = (i / 160) * Math.PI * 2;
-    return new Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-  });
-  return new LineLoop(
-    new BufferGeometry().setFromPoints(points),
-    new LineBasicMaterial({ color: '#8fb6ff', transparent: true, opacity: 0.22 }),
-  );
-}
-
 /** A ringed gas giant beside the Experience chapter, with two moons on visible orbits. */
 export function RingedWorld({ curve, store }: { curve: CatmullRomCurve3; store: StoryStore }) {
   const position = useMemo(
@@ -83,7 +69,7 @@ export function RingedWorld({ curve, store }: { curve: CatmullRomCurve3; store: 
   const materials = useMemo(
     () => ({
       surface: createPlanetSurface(LOOK, 7.3),
-      halo: createPlanetHalo(LOOK),
+      halo: createPlanetHalo(LOOK.atmosphere),
       ring: new ShaderMaterial({
         vertexShader: ringVertex,
         fragmentShader: ringFragment,
@@ -104,10 +90,7 @@ export function RingedWorld({ curve, store }: { curve: CatmullRomCurve3; store: 
   useEffect(
     () => () => {
       Object.values(materials).forEach((material) => material.dispose());
-      orbits.forEach((orbit) => {
-        orbit.geometry.dispose();
-        (orbit.material as LineBasicMaterial).dispose();
-      });
+      orbits.forEach(disposeOrbitLine);
     },
     [materials, orbits],
   );

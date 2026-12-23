@@ -8,7 +8,6 @@ export interface Link {
 
 /** A portrait crop. Eye position and iris radius are fractions of the image width/height. */
 export interface PortraitCrop {
-  src: string;
   width: number;
   height: number;
   /** Horizontal `object-position`, 0 (left) to 1 (right). */
@@ -16,11 +15,13 @@ export interface PortraitCrop {
   eye: { x: number; y: number; irisRadius: number };
 }
 
-/** The portrait: the full photo, a cut-out of it, and where the eye is (for the zoom). */
+/** The portrait: a cut-out of the photo, a small round avatar, and where the eye is (for the zoom). */
 export interface Portrait extends PortraitCrop {
   alt: string;
-  /** The same photo with the background removed. */
+  /** The photo with the background removed. */
   cutout: string;
+  /** A small square crop of the face for the round avatars, so they don't download the full photo. */
+  avatar: string;
 }
 
 export interface Profile {

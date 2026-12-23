@@ -1,6 +1,6 @@
 import { useGuidedScroll } from './useGuidedScroll';
 
-/** Turns every scroll gesture into a calm glide to the next stop in the story. */
+/** Scroll drives the story; keys glide between chapters; resting near a chapter settles onto it. */
 export function GuidedScroll() {
   useGuidedScroll();
   return null;

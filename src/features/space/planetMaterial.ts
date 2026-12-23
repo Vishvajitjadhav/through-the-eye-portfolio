@@ -118,12 +118,12 @@ export function createPlanetSurface(look: PlanetLook, seed: number): ShaderMater
 }
 
 /** The soft glow of atmosphere around a planet, drawn on a slightly larger back-facing shell. */
-export function createPlanetHalo(look: PlanetLook): ShaderMaterial {
+export function createPlanetHalo(atmosphere: string): ShaderMaterial {
   return new ShaderMaterial({
     vertexShader: haloVertex,
     fragmentShader: haloFragment,
     uniforms: {
-      uAtmosphere: { value: new Color(look.atmosphere).multiplyScalar(1.4) },
+      uAtmosphere: { value: new Color(atmosphere).multiplyScalar(1.4) },
       uGlow: { value: 1 },
     },
     side: BackSide,

@@ -7,7 +7,7 @@ export function sceneTrigger([start, end]: SceneRange): ScrollTrigger.Vars {
   return {
     start: () => start * maxScroll(),
     end: () => end * maxScroll(),
-    scrub: 1.2,
+    scrub: 0.5,
     invalidateOnRefresh: true,
   };
 }

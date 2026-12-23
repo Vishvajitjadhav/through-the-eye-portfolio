@@ -23,7 +23,7 @@ export function Prologue() {
   const tiltRef = useRef<HTMLDivElement>(null);
   const farRef = useRef<HTMLDivElement>(null);
   const nearRef = useRef<HTMLDivElement>(null);
-  const { alt, src, cutout, width, height } = profile.portrait;
+  const { alt, avatar, cutout, width, height } = profile.portrait;
   const go = (scene: readonly [number, number]) =>
     scrollToProgress(scene[0], { immediate: reducedMotion });
 
@@ -119,7 +119,7 @@ export function Prologue() {
 
       <header className={styles.brand} data-anim="hero-copy">
         <span className={styles.logo} data-anim="hero-label">
-          <img src={src} alt="" />
+          <img src={avatar} alt="" />
           {profile.firstName}
         </span>
         <nav className={styles.nav} aria-label="Sections" data-anim="hero-label">

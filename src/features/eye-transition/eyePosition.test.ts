@@ -3,7 +3,6 @@ import type { PortraitCrop } from '@/types/content';
 import { eyeInBox, eyeOnScreen } from './eyePosition';
 
 const crop: PortraitCrop = {
-  src: '',
   width: 1600,
   height: 900,
   focusX: 0.5,
@@ -34,7 +33,6 @@ describe('eyeOnScreen', () => {
 describe('eyeInBox', () => {
   it('offsets the eye by the box position', () => {
     const crop = {
-      src: '',
       width: 100,
       height: 200,
       focusX: 0.5,

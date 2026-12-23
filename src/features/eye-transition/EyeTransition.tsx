@@ -1,9 +1,10 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { profile } from '@/content/profile';
 import { sceneTrigger } from '@/features/story/sceneTrigger';
 import { SCENES } from '@/features/story/storyboard';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { eyeInBox, layoutBox } from './eyePosition';
+import { paintIris, paintVeins } from './paintIris';
 import styles from './EyeTransition.module.css';
 
 /** Final zoom: deep enough that the iris covers the whole screen. */
@@ -39,7 +40,7 @@ function beat({ depth, duration }: Beat, fromDepth: number, ease: string): gsap.
 }
 
 /** When the drawn iris fades in over the real one. */
-const DETAIL_AT = 2.7;
+const DETAIL_AT = 2.5;
 /** When the photo is hidden: the iris already fills the screen. */
 const PHOTO_OUT = 4.3;
 /** When the pupil starts to open: a black hole that swallows the screen. */
@@ -52,6 +53,9 @@ const SWALLOW = 1.3;
  */
 const NOMINAL_IRIS = 480;
 const OVERLAY_SIZE = NOMINAL_IRIS * 2 * 2.4;
+/** Canvas resolutions: the iris is seen up close, the veins only in passing. */
+const IRIS_PX = 2048;
+const VEINS_PX = 1024;
 /** How far the iris keeps growing while the pupil opens, so the pupil swallows the screen. */
 const PUPIL_GROWTH = 7;
 
@@ -66,6 +70,23 @@ export function EyeTransition() {
   const eyeRef = useRef<HTMLDivElement>(null);
   const pupilRef = useRef<HTMLDivElement>(null);
   const horizonRef = useRef<HTMLDivElement>(null);
+  const glintRef = useRef<HTMLDivElement>(null);
+  const irisRef = useRef<HTMLCanvasElement>(null);
+  const veinsRef = useRef<HTMLCanvasElement>(null);
+
+  // Paint the iris and veins once the page is idle, so it never delays the first paint.
+  useEffect(() => {
+    const paint = () => {
+      paintIris(irisRef.current!);
+      paintVeins(veinsRef.current!, NOMINAL_IRIS / OVERLAY_SIZE);
+    };
+    if ('requestIdleCallback' in window) {
+      const id = requestIdleCallback(paint, { timeout: 2500 });
+      return () => cancelIdleCallback(id);
+    }
+    const id = setTimeout(paint, 600);
+    return () => clearTimeout(id);
+  }, []);
 
   useGSAP(() => {
     const mm = gsap.matchMedia();
@@ -154,13 +175,19 @@ export function EyeTransition() {
         .fromTo(zoom, { scale: 1 }, beat(BEATS.face, 0, 'power2.inOut'), BEATS.face.at)
         .to(zoom, beat(BEATS.eye, BEATS.face.depth, 'sine.inOut'), BEATS.eye.at)
         .to(zoom, beat(BEATS.iris, BEATS.eye.depth, 'sine.in'), BEATS.iris.at)
-        .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, DETAIL_AT)
-        .fromTo(motion, { turn: 0 }, { turn: 30, duration: PUPIL_AT - DETAIL_AT }, DETAIL_AT)
+        .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.2 }, DETAIL_AT)
+        // The catchlight sits on the cornea, so the camera leaves it behind as it passes through.
+        .fromTo(glintRef.current, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.5 }, PUPIL_AT - 0.3)
         .fromTo([zoom, backdrop], { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.15 }, PHOTO_OUT)
         // The black hole: a ring of light wakes at the pupil's edge and spins up as the dark
         // grows over the whole screen. Only once the screen is dark does space show through.
         .fromTo(horizonRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, PUPIL_AT)
-        .to(motion, { turn: 220, duration: SWALLOW + 0.4, ease: 'power2.in' }, PUPIL_AT)
+        .fromTo(
+          motion,
+          { turn: 0 },
+          { turn: 220, duration: SWALLOW + 0.4, ease: 'power2.in' },
+          PUPIL_AT,
+        )
         .fromTo(
           motion,
           { grow: 1 },
@@ -179,10 +206,11 @@ export function EyeTransition() {
 
   return (
     <div ref={eyeRef} className={styles.eye} aria-hidden="true">
-      <div className={styles.veins} />
-      <div className={styles.iris} />
+      <canvas ref={veinsRef} className={styles.veins} width={VEINS_PX} height={VEINS_PX} />
+      <canvas ref={irisRef} className={styles.iris} width={IRIS_PX} height={IRIS_PX} />
       <div ref={pupilRef} className={styles.pupil} />
       <div ref={horizonRef} className={styles.horizon} />
+      <div ref={glintRef} className={styles.glint} />
     </div>
   );
 }

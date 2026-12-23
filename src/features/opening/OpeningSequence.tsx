@@ -47,7 +47,8 @@ export function OpeningSequence() {
           { opacity: 0, y: 16, duration: 1.2, stagger: 0.12 },
           '<0.5',
         )
-        .from('[data-anim="chrome"]', { opacity: 0, duration: 1.2 }, '<');
+        // Cleared afterwards so the stylesheet decides again (the bars hide on the light landing).
+        .from('[data-anim="chrome"]', { opacity: 0, duration: 1.2, clearProps: 'opacity' }, '<');
 
       const skip = () => timeline.progress(1);
       SKIP_EVENTS.forEach((type) => window.addEventListener(type, skip, { passive: true }));

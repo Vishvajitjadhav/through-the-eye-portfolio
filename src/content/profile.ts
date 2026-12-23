@@ -1,5 +1,5 @@
+import portraitAvatar from '@/assets/portrait-avatar.webp';
 import portraitCutout from '@/assets/portrait-cutout.webp';
-import portraitHd from '@/assets/portrait-hd.webp';
 import type { Profile } from '@/types/content';
 
 export const profile: Profile = {
@@ -25,8 +25,8 @@ export const profile: Profile = {
   resumeFileName: 'Vishvajit_Jadhav_Resume.pdf',
   portrait: {
     alt: 'Portrait of Vishvajit Jadhav',
-    src: portraitHd,
     cutout: portraitCutout,
+    avatar: portraitAvatar,
     width: 1122,
     height: 1402,
     focusX: 0.5,
