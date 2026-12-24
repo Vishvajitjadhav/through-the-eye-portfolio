@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { profile } from '@/content/profile';
 import { sceneTrigger } from '@/features/story/sceneTrigger';
 import { SCENES } from '@/features/story/storyboard';
+import { IS_LOW_POWER } from '@/lib/device';
 import { gsap, useGSAP } from '@/lib/gsap';
 import { eyeInBox, layoutBox } from './eyePosition';
 import { paintIris, paintVeins } from './paintIris';
@@ -51,11 +52,20 @@ const SWALLOW = 1.3;
  * The drawn eye is painted once at this iris radius (px) and then only moved and scaled on the
  * GPU. Repainting its gradients every frame at full-screen size was what made the dive stutter.
  */
-const NOMINAL_IRIS = 480;
+const NOMINAL_IRIS = IS_LOW_POWER ? 200 : 480;
 const OVERLAY_SIZE = NOMINAL_IRIS * 2 * 2.4;
-/** Canvas resolutions: the iris is seen up close, the veins only in passing. */
-const IRIS_PX = 2048;
-const VEINS_PX = 1024;
+/**
+ * Canvas resolutions: the iris is seen up close, the veins only in passing. Phones get a smaller
+ * overlay and canvases: at 3x pixel density the desktop size is a ~190 MB GPU layer, enough for
+ * mobile browsers to kill the tab.
+ */
+const IRIS_PX = IS_LOW_POWER ? 1280 : 2048;
+const VEINS_PX = IS_LOW_POWER ? 640 : 1024;
+/** The CSS lays the eye out from these, so it matches the size the script assumes. */
+const EYE_SIZE = {
+  '--iris': `${NOMINAL_IRIS}px`,
+  '--pupil': `${NOMINAL_IRIS * 0.4}px`,
+} as CSSProperties;
 /** How far the iris keeps growing while the pupil opens, so the pupil swallows the screen. */
 const PUPIL_GROWTH = 7;
 
@@ -205,7 +215,7 @@ export function EyeTransition() {
   });
 
   return (
-    <div ref={eyeRef} className={styles.eye} aria-hidden="true">
+    <div ref={eyeRef} className={styles.eye} style={EYE_SIZE} aria-hidden="true">
       <canvas ref={veinsRef} className={styles.veins} width={VEINS_PX} height={VEINS_PX} />
       <canvas ref={irisRef} className={styles.iris} width={IRIS_PX} height={IRIS_PX} />
       <div ref={pupilRef} className={styles.pupil} />

@@ -7,6 +7,7 @@ import { ImpactBloom } from '@/features/chapters/impact/ImpactBloom';
 import { JourneyStations } from '@/features/chapters/journey/JourneyStations';
 import { SkillClusters } from '@/features/chapters/toolkit/SkillClusters';
 import { trackPointer } from '@/features/cursor/pointer';
+import { IS_LOW_POWER } from '@/lib/device';
 import type { StoryStore } from '@/features/story/storyStore';
 import { SUN } from './planetMaterial';
 import { Asteroids } from './Asteroids';
@@ -43,9 +44,7 @@ interface SpaceCanvasProps {
 export default function SpaceCanvas({ store, active }: SpaceCanvasProps) {
   // Detail is decided once. Changing it later would rebuild materials and recompile shaders
   // mid-scroll (a visible freeze), so a slow device only gets a lower pixel ratio instead.
-  const [detail] = useState(
-    () => DETAIL[window.matchMedia('(max-width: 760px)').matches ? 'light' : 'full'],
-  );
+  const [detail] = useState(() => DETAIL[IS_LOW_POWER ? 'light' : 'full']);
   const [dpr, setDpr] = useState(detail.maxDpr);
   const frameRef = useRef<SpaceFrame>(createSpaceFrame());
   const curve = useMemo(
@@ -99,7 +98,8 @@ export default function SpaceCanvas({ store, active }: SpaceCanvasProps) {
       <MarsSystem curve={curve} store={store} />
       <Dust count={detail.dust} frameRef={frameRef} />
       <Effects frameRef={frameRef} />
-      <Precompile />
+      {/* The warm-up draws the whole universe at once: a memory spike that crashes phone tabs. */}
+      {!IS_LOW_POWER && <Precompile />}
     </Canvas>
   );
 }
