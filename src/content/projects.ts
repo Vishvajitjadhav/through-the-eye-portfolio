@@ -7,6 +7,10 @@ import gurucoolConclusion from '@/assets/projects/gurucool-conclusion.webp';
 import gurucoolDashboard from '@/assets/projects/gurucool-dashboard.webp';
 import gurucoolExplainBack from '@/assets/projects/gurucool-explain-back.webp';
 import gurucoolResult from '@/assets/projects/gurucool-result.webp';
+import gurucoolAdminDashboard from '@/assets/projects/gurucool-admin-dashboard.webp';
+import gurucoolLogin from '@/assets/projects/gurucool-login.webp';
+import gurucoolPdAssignment from '@/assets/projects/gurucool-pd-assignment.webp';
+import gurucoolTeacherDashboard from '@/assets/projects/gurucool-teacher-dashboard.webp';
 import meetingImage from '@/assets/projects/meeting-summary.webp';
 import yatrikImage from '@/assets/projects/yatrik.webp';
 import type { Project } from '@/types/content';
@@ -157,7 +161,10 @@ export const projects: Project[] = [
     ],
     links: [],
     images: [
-      { src: gurucoolDashboard, alt: 'A teacher’s assigned PD topics with progress and status' },
+      {
+        src: gurucoolTeacherDashboard,
+        alt: 'Teacher dashboard with profile progress and the competency assessment call to action',
+      },
       {
         src: gurucoolChat,
         alt: 'Guru opening a coaching session with an agenda and a first question',
@@ -171,9 +178,19 @@ export const projects: Project[] = [
         src: gurucoolConclusion,
         alt: 'AI coach’s conclusion with what was learned, a strength, a growth area and a next step',
       },
+      { src: gurucoolDashboard, alt: 'A teacher’s assigned PD topics with progress and status' },
+      {
+        src: gurucoolAdminDashboard,
+        alt: 'School admin dashboard with teacher management, approvals and analytics',
+      },
+      {
+        src: gurucoolPdAssignment,
+        alt: 'School admin PD catalog for authoring topics and assigning them to teachers',
+      },
+      { src: gurucoolLogin, alt: 'Gurucool AI sign-in page' },
     ],
     privacyNote:
-      'Client work. Screenshots come from test sessions with names blurred; client and school identities, prompts, guardrail rules and infrastructure details are deliberately left out.',
+      'Client work. Screenshots come from test sessions and a demo school account, with any real names blurred; client and school identities, prompts, guardrail rules and infrastructure details are deliberately left out.',
   },
   {
     slug: 'speed-erp',
