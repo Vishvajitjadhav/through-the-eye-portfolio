@@ -121,6 +121,39 @@
   color: var(--color-accent-text);
 }
 
+.workBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35rem var(--space-4);
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.liveDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #3ddc84;
+  box-shadow: 0 0 0 0 rgb(61 220 132 / 0.6);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 8px rgb(61 220 132 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(61 220 132 / 0);
+  }
+}
+
 .title {
   font-family: var(--font-display);
   font-size: var(--text-3xl);
@@ -234,8 +267,13 @@
   box-shadow: 0 0 8px var(--color-accent);
 }
 
+.impact {
+  margin-top: var(--space-2);
+}
+
 .impact li {
-  padding: var(--space-2) var(--space-5);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-sm);
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--color-accent) 12%, transparent);
   border: 1px solid color-mix(in srgb, var(--color-accent) 50%, transparent);

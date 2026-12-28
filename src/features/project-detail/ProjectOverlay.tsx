@@ -7,6 +7,7 @@ import { SCENES } from '@/features/story/storyboard';
 import type { Project } from '@/types/content';
 import { ArchitectureRings } from './ArchitectureRings';
 import { ProjectGallery } from './ProjectGallery';
+import { RoleMap } from './RoleMap';
 import styles from './ProjectOverlay.module.css';
 
 const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
@@ -35,6 +36,8 @@ export function ProjectOverlay({ project }: { project: Project }) {
   const index = projects.findIndex((candidate) => candidate.slug === project.slug);
   const next = projects[(index + 1) % projects.length]!;
   const close = () => navigate('/');
+  let section = 0;
+  const number = () => String(++section).padStart(2, '0');
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -120,11 +123,14 @@ export function ProjectOverlay({ project }: { project: Project }) {
 
           <article className={styles.article}>
             <header className={styles.hero}>
-              <p className={styles.label}>
-                {project.work
-                  ? `Work · ${project.work.company}`
-                  : `Creation · ${project.date.slice(0, 4)}`}
-              </p>
+              {project.work ? (
+                <p className={styles.workBadge}>
+                  <span className={styles.liveDot} aria-hidden="true" />
+                  Real project · {project.work.company}
+                </p>
+              ) : (
+                <p className={styles.label}>Creation · {project.date.slice(0, 4)}</p>
+              )}
               <h2 id="project-title" className={styles.title}>
                 {project.name}
               </h2>
@@ -150,20 +156,36 @@ export function ProjectOverlay({ project }: { project: Project }) {
                   <li key={tool}>{tool}</li>
                 ))}
               </ul>
+              {project.impact.length > 0 && (
+                <ul className={styles.impact} aria-label="Impact">
+                  {project.impact.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
             </header>
 
             <ProjectGallery key={project.slug} project={project} />
 
+            {project.role && (
+              <section aria-labelledby="role-title">
+                <h3 id="role-title" className={styles.heading}>
+                  <span className={styles.number}>{number()}</span> My role
+                </h3>
+                <RoleMap role={project.role} scrollRoot={scrollerRef} />
+              </section>
+            )}
+
             <section className={styles.story} aria-label="Problem and solution">
               <div>
                 <h3 className={styles.heading}>
-                  <span className={styles.number}>01</span> The problem
+                  <span className={styles.number}>{number()}</span> The problem
                 </h3>
                 <p>{project.problem}</p>
               </div>
               <div>
                 <h3 className={styles.heading}>
-                  <span className={styles.number}>02</span> The solution
+                  <span className={styles.number}>{number()}</span> The solution
                 </h3>
                 <p>{project.solution}</p>
               </div>
@@ -171,7 +193,7 @@ export function ProjectOverlay({ project }: { project: Project }) {
 
             <section aria-labelledby="architecture-title">
               <h3 id="architecture-title" className={styles.heading}>
-                <span className={styles.number}>03</span> Inside the build
+                <span className={styles.number}>{number()}</span> Inside the build
               </h3>
               <ArchitectureRings layers={project.layers} scrollRoot={scrollerRef} />
             </section>
@@ -179,7 +201,7 @@ export function ProjectOverlay({ project }: { project: Project }) {
             <section className={styles.notes}>
               <div>
                 <h3 className={styles.heading}>
-                  <span className={styles.number}>04</span> Key decisions
+                  <span className={styles.number}>{number()}</span> Key decisions
                 </h3>
                 <ul className={styles.bullets}>
                   {project.decisions.map((decision) => (
@@ -189,7 +211,7 @@ export function ProjectOverlay({ project }: { project: Project }) {
               </div>
               <div>
                 <h3 className={styles.heading}>
-                  <span className={styles.number}>05</span> Challenges solved
+                  <span className={styles.number}>{number()}</span> Challenges solved
                 </h3>
                 <ul className={styles.bullets}>
                   {project.challenges.map((challenge) => (
@@ -198,14 +220,6 @@ export function ProjectOverlay({ project }: { project: Project }) {
                 </ul>
               </div>
             </section>
-
-            {project.impact.length > 0 && (
-              <ul className={styles.impact} aria-label="Impact">
-                {project.impact.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            )}
 
             <footer className={styles.footer}>
               <button type="button" className={styles.pill} data-cursor="Back" onClick={close}>

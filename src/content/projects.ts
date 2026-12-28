@@ -1,7 +1,12 @@
 import copilotImage from '@/assets/projects/ai-interview-copilot.webp';
 import erpApprovalMap from '@/assets/projects/erp-approval-map.webp';
 import erpWorkflows from '@/assets/projects/erp-approval-workflows.webp';
-import erpDashboard from '@/assets/projects/erp-dashboard.webp';
+import erpAssetDashboard from '@/assets/projects/erp-asset-dashboard.webp';
+import erpAssetRegister from '@/assets/projects/erp-asset-register.webp';
+import erpAssetTimeline from '@/assets/projects/erp-asset-timeline.webp';
+import erpDepreciation from '@/assets/projects/erp-depreciation.webp';
+import erpMaintenanceCalendar from '@/assets/projects/erp-maintenance-calendar.webp';
+import erpMaintenanceOrders from '@/assets/projects/erp-maintenance-orders.webp';
 import gurucoolChat from '@/assets/projects/gurucool-chat.webp';
 import gurucoolConclusion from '@/assets/projects/gurucool-conclusion.webp';
 import gurucoolDashboard from '@/assets/projects/gurucool-dashboard.webp';
@@ -101,6 +106,51 @@ export const projects: Project[] = [
     ],
     live: true,
     work: { company: 'Speed IT Innovations' },
+    role: {
+      title: 'I owned the LLM layer, from retrieval to grading.',
+      summary:
+        'The wider team built the product screens and platform. My part was everything the AI does on a turn: what goes into the model, which model answers, how the answer is checked, and how the teacher is scored.',
+      flow: [
+        { label: 'Teacher chat', tech: 'Next.js 16 · React 19' },
+        { label: 'Tutor API', tech: 'Node.js · Express · TypeScript' },
+        { label: 'Guardrails', tech: 'Rules + gpt-4o-mini classifiers', mine: true },
+        { label: 'RAG retrieval', tech: 'Embeddings · pgvector HNSW', mine: true },
+        { label: 'Coaching model', tech: 'gpt-4o · JSON output', mine: true },
+        { label: 'Checks & grading', tech: 'Output backstop · rubric evaluator', mine: true },
+      ],
+      contributions: [
+        {
+          title: 'RAG on each school’s own documents',
+          detail:
+            'Ingestion for PDF, Word, PowerPoint, Excel, CSV and scanned images (OCR), token-aware chunking, OpenAI embeddings and pgvector retrieval, so Guru teaches from the school’s material instead of the model’s memory.',
+        },
+        {
+          title: 'Layered guardrails',
+          detail:
+            'Cheap deterministic rules first, then small-model classifiers for subject scope, relevance and “do my work for me” requests, and a second check on every reply. Each layer times out and fails open, so teachers are never blocked.',
+        },
+        {
+          title: 'Rubric grading & evaluation',
+          detail:
+            'Rubric-based grading of school assessments and an answer-anchored evaluator that only scores turns where the teacher actually answered, producing the final verdict against the pass mark.',
+        },
+        {
+          title: 'Cost-aware model choice',
+          detail:
+            'Matched each job to the cheapest model that does it well: gpt-4o-mini for classification and checks, gpt-4o only for the coaching reply, and a small embedding model for retrieval.',
+        },
+        {
+          title: 'Evals for every guard',
+          detail:
+            'TypeScript fixture suites per guard plus a Python DeepEval harness that runs whole conversations and checks hallucination, phase adherence and repeated questions.',
+        },
+        {
+          title: 'Latency',
+          detail:
+            'Found that slow pages were cross-region round-trips, not slow queries. Moving compute next to the database and batching queries took pages from 5–10 s to under 2 s.',
+        },
+      ],
+    },
     problem:
       'Schools hand teachers professional-development material, but reading a PDF doesn’t prove anyone learned it. A generic chatbot drifts off topic, invents facts, or simply writes the lesson plan for the teacher. The platform needed a coach grounded in the school’s own documents, that refuses to do the teacher’s work, and that produces a fair score at the end.',
     solution:
@@ -153,11 +203,10 @@ export const projects: Project[] = [
       'The tutor looping on “explain it back” as several model judgments disagreed: an intent classifier first, one evaluator, and hard caps.',
     ],
     impact: [
-      'In production with real teachers',
-      'Page loads 5–10 s → under 2 s',
-      'A list endpoint cut from 276 MB / 50 s to ~6 KB',
-      'Output backstop eval 16/16 · 0 false blocks · p95 ~2.8 s',
-      'Scope classifier 25/25 · evaluator 15/15 · loop guards 15/15',
+      'Live with real teachers',
+      'Pages 5–10 s → under 2 s',
+      'Payload 276 MB → 6 KB',
+      'Guard evals 100% · 0 false blocks',
     ],
     links: [],
     images: [
@@ -195,39 +244,135 @@ export const projects: Project[] = [
   {
     slug: 'speed-erp',
     name: 'Manufacturing ERP',
-    tagline: 'ERP modules for manufacturing, with Keycloak access control and approval workflows.',
-    date: '2026-05',
-    stack: ['React', '.NET', 'Keycloak'],
-    live: false,
+    tagline:
+      'A multi-tenant ERP for factories, built from scratch. I own the Asset Management module end to end: machines, maintenance, breakdowns, spares and depreciation.',
+    date: '2026-07',
+    stack: [
+      'React 19',
+      'TypeScript',
+      'TanStack Query',
+      '.NET 10',
+      'ASP.NET Core',
+      'EF Core',
+      'PostgreSQL',
+      'Keycloak',
+      'Docker',
+    ],
+    live: true,
     work: { company: 'Speed IT Innovations' },
+    role: {
+      title: 'Founding engineer on a from-scratch ERP; owner of Asset Management.',
+      summary:
+        'I joined while the platform was being designed and took part in its architecture decisions. I built the Asset Management module across the whole stack, from database tables to the screens a technician uses on a phone, plus the Keycloak sign-in, approvals and alerts around it.',
+      flow: [
+        { label: 'Web & phone app', tech: 'React 19 · Vite · TanStack', mine: true },
+        { label: 'Sign-in & roles', tech: 'Keycloak · OIDC · permissions', mine: true },
+        { label: 'API · Asset module', tech: '.NET 10 · CQRS · modular monolith', mine: true },
+        { label: 'Jobs & alerts', tech: 'Outbox · email · WhatsApp · IoT', mine: true },
+        { label: 'Database', tech: 'PostgreSQL · row-level security' },
+      ],
+      contributions: [
+        {
+          title: 'Asset Management, end to end',
+          detail:
+            'Asset register, a 7-tab asset record with a full timeline, maintenance plans and orders, breakdowns with photo proof, spares, calibration, gate passes and depreciation by financial year. Over 380 commits, the most on the team.',
+        },
+        {
+          title: 'A hard data model, kept clean',
+          detail:
+            'Assets as positions, equipment and components with install, remove and swap history; meter-based maintenance; depreciation with tax blocks. All on a multi-tenant PostgreSQL schema where row-level security keeps each company’s data apart.',
+        },
+        {
+          title: 'Keycloak, done properly',
+          detail:
+            'Learned how Keycloak works and wired it in: OIDC sign-in, permission-based access in the form module.resource.action, branded login, invite and password-reset emails, and clean handling of expired sessions.',
+        },
+        {
+          title: 'Written to scale and to maintain',
+          detail:
+            'Modular monolith with clear module boundaries, CQRS handlers, a transactional outbox for events, and a typed API client generated from OpenAPI, so every new module follows one pattern.',
+        },
+        {
+          title: 'Configurable approvals',
+          detail:
+            'Approval workflows as data: the first workflow whose conditions match a document and plant is used, with value-based routing and a default fallback.',
+        },
+        {
+          title: 'Built for the shop floor',
+          detail:
+            'UI reworked for non-technical users: phone breakdown reporting, QR scanning, field hints, Hindi screens, and live machine signals from factory devices with email and WhatsApp alerts.',
+        },
+      ],
+    },
     problem:
-      'Manufacturers run assets, production, inventory and procurement across plants. Each document needs the right people to approve it, and each user should only see what their role allows.',
+      'Manufacturers run machines, maintenance, inventory and procurement across plants on spreadsheets and disconnected tools. A breakdown, a missing spare or an expired calibration costs production hours, and every document needs the right people to approve it.',
     solution:
-      'I contribute to an ERP built from scratch: Keycloak-based authentication and access control, and analysis of the business workflows behind each module, such as configurable approval workflows per document and plant.',
+      'One multi-tenant ERP where each company sees only its own data and each user only what their role allows. The Asset Management module tracks every machine from purchase to disposal: maintenance, breakdowns, spares, downtime, calibration and depreciation, with approvals and alerts built in.',
     layers: [
       {
         name: 'UI',
         notes: [
-          'React front end with modules for masters, assets, production, inventory and procurement',
+          'React 19 SPA with TanStack Query and Table, react-hook-form and Zod',
+          'One list pattern app-wide: search, filters popover and filter chips',
+          'Phone-friendly screens, QR scan, offline photos, English and Hindi',
         ],
       },
       {
         name: 'API',
-        notes: ['.NET back end', 'Keycloak for authentication, roles and access control'],
+        notes: [
+          'ASP.NET Core on .NET 10, a modular monolith of business modules',
+          'CQRS with MediatR, domain events and a transactional outbox',
+          'Keycloak JWT with module.resource.action permissions',
+        ],
+      },
+      {
+        name: 'Data',
+        notes: [
+          'PostgreSQL, one schema, tenant isolation by row-level security',
+          'EF Core query filters as a second layer; fails closed without a tenant',
+          'Background jobs for alerts, depreciation runs and device signals',
+        ],
       },
     ],
     decisions: [
+      'Modular monolith over microservices: one deployable, strict module boundaries, simpler to run for a small team.',
+      'Tenant isolation enforced twice, in the ORM and in PostgreSQL row-level security, so one missed filter can’t leak data.',
       'Centralized identity in Keycloak instead of per-module logins.',
-      'Approval rules as data: the first workflow whose conditions match a document is used, with a default fallback.',
+      'Approval rules stored as data, so each company can change them without a release.',
     ],
-    challenges: ['Turning each module’s real business process into clear, role-aware workflows.'],
-    impact: [],
+    challenges: [
+      'Modelling assets that move between positions, carry meters and depreciate under tax rules, without the schema turning into a tangle.',
+      'Turning real factory processes into screens technicians and supervisors can use without training.',
+    ],
+    impact: ['Built from scratch', '380+ commits, most on the team', 'Multi-tenant SaaS'],
     links: [],
     images: [
+      {
+        src: erpAssetDashboard,
+        alt: 'Asset dashboard: machines down, overdue maintenance and book value',
+      },
+      {
+        src: erpAssetRegister,
+        alt: 'Asset register with class, location, manufacturer and status',
+      },
+      {
+        src: erpAssetTimeline,
+        alt: 'An asset’s timeline: every change, stop and maintenance in one place',
+      },
+      {
+        src: erpMaintenanceOrders,
+        alt: 'Maintenance orders with assignment, schedule and parts status',
+      },
+      {
+        src: erpMaintenanceCalendar,
+        alt: 'Maintenance calendar with preventive and breakdown work',
+      },
+      { src: erpDepreciation, alt: 'Depreciation by asset with book value and next period' },
       { src: erpWorkflows, alt: 'Approval workflows list in the ERP' },
       { src: erpApprovalMap, alt: 'Approval map showing which workflow handles a document' },
-      { src: erpDashboard, alt: 'ERP dashboard with setup checklist' },
     ],
+    privacyNote:
+      'Screenshots come from the staging environment with demo data. The customer’s brand and people’s names are removed or blurred.',
   },
   {
     slug: 'yatrik',

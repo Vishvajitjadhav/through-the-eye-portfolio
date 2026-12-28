@@ -78,6 +78,27 @@ export interface ProjectImage {
   illustration?: boolean;
 }
 
+/** One box in the "my role" system diagram, in the order a request flows through. */
+export interface SystemNode {
+  label: string;
+  tech: string;
+  /** Built or owned by me (highlighted); otherwise built by the wider team. */
+  mine?: boolean;
+}
+
+export interface Contribution {
+  title: string;
+  detail: string;
+}
+
+/** What I personally did on a team project, shown as a diagram plus a few cards. */
+export interface ProjectRole {
+  title: string;
+  summary: string;
+  flow: SystemNode[];
+  contributions: Contribution[];
+}
+
 export interface Project {
   slug: string;
   name: string;
@@ -87,6 +108,8 @@ export interface Project {
   live: boolean;
   /** Built at a job rather than independently. */
   work?: { company: string };
+  /** My part in a team project. */
+  role?: ProjectRole;
   problem: string;
   solution: string;
   layers: ArchitectureLayer[];
