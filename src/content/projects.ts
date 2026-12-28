@@ -2,6 +2,11 @@ import copilotImage from '@/assets/projects/ai-interview-copilot.webp';
 import erpApprovalMap from '@/assets/projects/erp-approval-map.webp';
 import erpWorkflows from '@/assets/projects/erp-approval-workflows.webp';
 import erpDashboard from '@/assets/projects/erp-dashboard.webp';
+import gurucoolChat from '@/assets/projects/gurucool-chat.webp';
+import gurucoolConclusion from '@/assets/projects/gurucool-conclusion.webp';
+import gurucoolDashboard from '@/assets/projects/gurucool-dashboard.webp';
+import gurucoolExplainBack from '@/assets/projects/gurucool-explain-back.webp';
+import gurucoolResult from '@/assets/projects/gurucool-result.webp';
 import meetingImage from '@/assets/projects/meeting-summary.webp';
 import yatrikImage from '@/assets/projects/yatrik.webp';
 import type { Project } from '@/types/content';
@@ -76,38 +81,99 @@ export const projects: Project[] = [
   {
     slug: 'gurucool-ai',
     name: 'Gurucool AI',
-    tagline: 'A production AI platform for teacher education, with guarded, grounded LLM answers.',
+    tagline:
+      'An AI coaching tutor for teachers that teaches from each school’s own training documents, stays on topic, and grades what the teacher actually understood.',
     date: '2026-05',
-    stack: ['Python', 'Node.js', 'React', 'Claude', 'RAG', 'Docker'],
+    stack: [
+      'TypeScript',
+      'Node.js',
+      'Next.js',
+      'OpenAI',
+      'pgvector',
+      'RAG',
+      'LlamaParse',
+      'DeepEval',
+      'Vercel',
+    ],
     live: true,
     work: { company: 'Speed IT Innovations' },
     problem:
-      'Teachers need AI help they can trust. Unchecked LLM answers can be off-topic, unreliable or invented, which is not acceptable in education.',
+      'Schools hand teachers professional-development material, but reading a PDF doesn’t prove anyone learned it. A generic chatbot drifts off topic, invents facts, or simply writes the lesson plan for the teacher. The platform needed a coach grounded in the school’s own documents, that refuses to do the teacher’s work, and that produces a fair score at the end.',
     solution:
-      'I work on the LLM layer of Gurucool AI: guardrails that validate what goes in and what comes out, RAG so answers are grounded in real material, and evaluation of responses for quality and consistency.',
+      'I own the LLM layer of “Guru”, the platform’s PD tutor. Every turn runs through layered guardrails, retrieval from the school’s indexed documents, the main model, an output check, and an evaluator. The tutor is a phase machine: teach a concept, ask the teacher to explain it back in their own words, then assess against the school’s pass mark.',
     layers: [
-      { name: 'UI', notes: ['React front end for teachers'] },
-      { name: 'API', notes: ['Node.js and Python services', 'Containerized with Docker'] },
+      {
+        name: 'UI',
+        notes: [
+          'Next.js 16 and React 19 chat that renders structured coaching cards with a closing question',
+          'Result page with verdict, score against the pass mark, and an AI coach’s conclusion',
+          'De-duplicated requests so one screen never asks the API twice',
+        ],
+      },
+      {
+        name: 'API',
+        notes: [
+          'Node.js, Express and TypeScript with Prisma, on Vercel serverless',
+          'Tutor phase machine: teach → explain-back → assessment',
+          'Per-request timing logs for database time and query count',
+        ],
+      },
       {
         name: 'AI',
         notes: [
-          'LLM integration with input and output validation',
-          'Topic restriction and fallback flows to reduce unreliable answers',
-          'RAG pipelines for grounded responses; response evaluation for quality',
+          'Deterministic guardrail first, then cheap gpt-4o-mini classifiers for scope, intent and relevance',
+          'Output backstop: a second model catches replies that do the work instead of coaching, regenerates once, then falls back to a safe reply',
+          'Answer-anchored evaluator scores only turns where the teacher answered Guru’s last question',
+          'Every model call has a timeout and fails open, so a slow classifier never blocks a teacher',
+        ],
+      },
+      {
+        name: 'Data',
+        notes: [
+          'PostgreSQL with pgvector and an HNSW cosine index; top-k retrieval per turn',
+          'Ingests PDF, DOCX, PPTX, XLSX, CSV and images (OCR via LlamaParse), chunked with tiktoken',
+          'Idempotent by content hash; background ingestion with waitUntil and a self-healing sweeper',
         ],
       },
     ],
     decisions: [
-      'Guardrails on both sides of the model: validate the request before it reaches the LLM, and the answer before it reaches the teacher.',
-      'Ground answers with retrieval instead of relying on the model’s memory.',
+      'Layered guardrails: hard rules only for identity and system leaks; subject scope and “coach, don’t do” decided by intent-aware classifiers instead of keywords.',
+      'One evaluator is the single source of each reply, with deterministic retry caps and duplicate detection so the conversation always moves forward.',
+      'Risky behaviour changes ship behind flags, so the client can switch approaches without a redeploy.',
+      'An eval for every guard: TypeScript fixture suites plus a Python DeepEval harness that drives full conversations and checks hallucination, phase adherence and repeated questions.',
     ],
     challenges: [
-      'Hallucinated or unreliable responses: addressed with validation, topic restriction and fallbacks.',
-      'Latency: reduced with prompt optimization, response streaming and caching.',
+      'Keyword guardrails refusing real teachers (a maths reflection blocked for the word “drawing”): replaced with intent-aware policy and an output check.',
+      'Uploaded documents never reaching the tutor because serverless killed background jobs: fixed with waitUntil, ingest status tracking and a sweeper that resumes parse jobs instead of paying for them twice.',
+      'Pages taking 5–10 s: the cause was round-trips across regions, not slow queries. Colocating compute with the database and batching queries brought them under 2 s.',
+      'The tutor looping on “explain it back” as several model judgments disagreed: an intent classifier first, one evaluator, and hard caps.',
     ],
-    impact: ['In production with real users'],
+    impact: [
+      'In production with real teachers',
+      'Page loads 5–10 s → under 2 s',
+      'A list endpoint cut from 276 MB / 50 s to ~6 KB',
+      'Output backstop eval 16/16 · 0 false blocks · p95 ~2.8 s',
+      'Scope classifier 25/25 · evaluator 15/15 · loop guards 15/15',
+    ],
     links: [],
-    images: [],
+    images: [
+      { src: gurucoolDashboard, alt: 'A teacher’s assigned PD topics with progress and status' },
+      {
+        src: gurucoolChat,
+        alt: 'Guru opening a coaching session with an agenda and a first question',
+      },
+      {
+        src: gurucoolExplainBack,
+        alt: 'The evaluator accepting a teacher’s definition and asking for a concrete example',
+      },
+      { src: gurucoolResult, alt: 'End-of-session verdict and score against the pass mark' },
+      {
+        src: gurucoolConclusion,
+        alt: 'AI coach’s conclusion with what was learned, a strength, a growth area and a next step',
+      },
+    ],
+    privacyNote:
+      'Client work. Screenshots come from test sessions with names blurred; client and school identities, prompts, guardrail rules and infrastructure details are deliberately left out.',
   },
   {
     slug: 'speed-erp',

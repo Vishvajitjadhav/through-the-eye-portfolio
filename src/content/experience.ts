@@ -52,7 +52,7 @@ export const experience: Experience[] = [
     outcomes: [
       'Build LLM features for Gurucool AI, a production teacher-education platform',
       'Guardrails, input/output validation and response evaluation for reliable, grounded answers',
-      'Lowered LLM latency with prompt optimization, streaming and caching',
+      'Cut page loads from 5–10 s to under 2 s by colocating compute with the database and caching lookups',
       'Keycloak authentication and access control for ERP modules',
     ],
     stack: ['React', 'Node.js', '.NET Core', 'Python', 'Docker', 'RAG'],

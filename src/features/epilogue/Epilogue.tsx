@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { ChapterHeading } from '@/components/ChapterHeading';
 import { profile } from '@/content/profile';
 import chapter from '@/features/chapters/Chapter.module.css';
@@ -150,7 +151,10 @@ export function Epilogue() {
           </div>
           <p className={styles.credit}>
             Designed &amp; built by {profile.firstName} {profile.lastName} ·{' '}
-            {new Date().getFullYear()}
+            {new Date().getFullYear()} ·{' '}
+            <Link to="/privacy" data-cursor="Read">
+              Privacy
+            </Link>
           </p>
         </div>
       </div>

@@ -68,6 +68,25 @@
   transform: scale(1.06);
 }
 
+.privacy {
+  max-width: 62ch;
+  margin: 0 auto;
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.privacyMark {
+  margin-right: var(--space-2);
+  color: var(--color-accent-text);
+}
+
+.privacy a {
+  color: var(--color-text);
+  text-underline-offset: 0.2em;
+}
+
 .emblem {
   display: grid;
   place-items: center;

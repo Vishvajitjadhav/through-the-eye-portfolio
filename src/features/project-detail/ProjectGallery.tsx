@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import type { Project } from '@/types/content';
 import styles from './ProjectGallery.module.css';
 
@@ -45,6 +46,17 @@ export function ProjectGallery({ project }: { project: Project }) {
             </button>
           ))}
         </div>
+      )}
+      {project.privacyNote && (
+        <p className={styles.privacy}>
+          <span className={styles.privacyMark} aria-hidden="true">
+            ◐
+          </span>
+          {project.privacyNote}{' '}
+          <Link to="/privacy" data-cursor="Read">
+            Privacy &amp; confidentiality
+          </Link>
+        </p>
       )}
     </div>
   );

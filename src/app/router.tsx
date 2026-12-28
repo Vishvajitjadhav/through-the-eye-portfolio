@@ -8,5 +8,10 @@ export const router = createBrowserRouter([
     element: <FilmPage />,
     children: [{ path: 'projects/:slug', element: null }],
   },
+  {
+    path: '/privacy',
+    lazy: () =>
+      import('@/features/legal/PrivacyPage').then((module) => ({ Component: module.PrivacyPage })),
+  },
   { path: '*', element: <Navigate to="/" replace /> },
 ]);

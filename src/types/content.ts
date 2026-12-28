@@ -95,6 +95,8 @@ export interface Project {
   impact: string[];
   links: Link[];
   images: ProjectImage[];
+  /** Shown under the gallery for client work: what was withheld or blurred, and why. */
+  privacyNote?: string;
 }
 
 export interface Education {
